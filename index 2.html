@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Farmer’s Helper</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1">
+<meta name="apple-mobile-web-app-title" content="Farmer’s Helper">
+<meta name="claude:search" content="A beginner vegetable garden planner for a small New England backyard. Lay out raised beds, pick crops, see planting and harvest dates, a shopping list and daily tasks.">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f2ea;--card:#fffdf9;--ink:#33291f;--mut:#7a6d5f;--line:#e9dfd1;--g:#4f6b4a;--gs:#ecefe4;--soil:#c3a283;--warm:#a95436;--f:'Source Sans 3',-apple-system,system-ui,sans-serif;--h:'Fraunces',Georgia,serif}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1814;--card:#26211b;--ink:#f0e8dc;--mut:#ab9e8d;--line:#3a3229;--g:#a9c49c;--gs:#2e342a;--soil:#80654c;--warm:#e0906f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--f);padding:0 0 100px}
+main{max-width:520px;margin:auto;padding:22px 18px}h1{font:600 30px/1.2 var(--h);margin:0 0 8px}h2{font:500 20px var(--h);margin:0 0 10px}h3{font:600 15px var(--f);color:var(--warm);margin:16px 0 2px}
+p{margin:4px 0}.m{color:var(--mut);font-size:15px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 10px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;white-space:nowrap;border:0;border-top:2px solid transparent;background:none;color:var(--mut);font:600 14px var(--f);padding:12px 0}nav button.on{color:var(--ink);border-top-color:var(--warm)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.grow{flex:1;min-width:0}
+.tag{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:600 13px var(--f);color:#fff}
+.step{display:flex;align-items:center;gap:4px}.step button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font-size:19px}.step b{width:28px;text-align:center}
+.btn{font:600 15px var(--f);border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:8px 14px}.btn.fill{background:var(--g);border-color:var(--g);color:var(--card)}
+.beds{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:8px}.bed{display:grid;gap:2px;border:3px solid var(--soil);border-radius:10px;padding:3px}
+.cell{aspect-ratio:1;background:var(--gs);border-radius:3px;display:grid;place-items:center;font:600 10px var(--f);color:#fff;overflow:hidden}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0;max-width:100%}
+input[type=number]{width:80px}.wide{width:100%}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
+.chk{justify-content:flex-start;align-items:flex-start}.chk input{width:21px;height:21px;flex:none;accent-color:var(--g)}
+.bar{height:6px;background:var(--gs);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);max-width:100%}
+.warn{color:var(--warm)}details{border-top:1px solid var(--line);padding:10px 0}summary{font-weight:600}[hidden]{display:none!important}
+.tag.pic{background:var(--gs);padding:4px}.cell[data-pic]{background:var(--gs);padding:2px}
+.seg.wide{display:flex;margin:0 0 18px}.seg.wide button{flex:1;padding:9px 4px}.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0}.seg button{border:0;background:none;color:var(--mut);font:600 15px var(--f);padding:7px 16px}.seg button[aria-pressed=true]{background:var(--gs);color:var(--ink)}
+button.cell{border:0;padding:0;cursor:pointer;width:100%}
+.ph{width:100%;border-radius:12px;display:block;margin:8px 0}.back{margin-bottom:14px}
+.pick-file{display:block;text-align:center;cursor:pointer;margin:10px 0 0}.pick-file input{position:absolute;width:1px;height:1px;opacity:0}
+.advice{white-space:pre-wrap;background:var(--gs);border-radius:12px;padding:12px;margin:8px 0;font-size:15px}
+.cell.flag{box-shadow:inset 0 0 0 2px var(--warm)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips .btn{display:flex;align-items:center;gap:6px;padding:5px 10px}.chips .btn[aria-pressed=true]{background:var(--gs);border-color:var(--g);border-width:2px}
+.chips .tag{width:24px;height:24px;border-radius:6px;font-size:11px}.chips .tag.pic{padding:2px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thumbs div{cursor:pointer}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.steps{display:flex;gap:6px;overflow-x:auto;margin:0 -18px 16px;padding:0 18px 4px;scrollbar-width:none}.steps button{flex:none;font:600 14px var(--f);border:1px solid var(--line);background:none;color:var(--mut);border-radius:20px;padding:6px 12px}.steps button[aria-current]{background:var(--g);border-color:var(--g);color:var(--card)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.track{position:relative;height:10px;background:var(--gs);border-radius:5px;margin-top:6px}.track i{position:absolute;top:0;bottom:0;border-radius:5px;min-width:4px}.track .in{background:var(--soil)}.track .gr{background:var(--g)}.track .hv{background:var(--warm)}
+.months{display:flex;font-size:12px;color:var(--mut)}.months span{flex:1}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:14px}.cal div{padding:6px 0;border-radius:8px}.cal .ev{background:var(--gs);font-weight:600}.cal .hv{background:var(--warm);color:var(--card);font-weight:600}.cal .now{outline:2px solid var(--g)}
+.inground .bed{border:4px dashed var(--furrow);background:var(--furrow);box-shadow:none}
+.map{display:grid;gap:0;margin:12px auto;border:4px solid var(--wood2);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sq{aspect-ratio:1;border:0;padding:0;margin:0;min-width:0;display:grid;place-items:center;overflow:hidden}.sq img{width:100%;height:100%;pointer-events:none}.sq b{font:600 8px var(--f);color:#fff;width:100%;height:100%;display:grid;place-items:center;pointer-events:none}
+.t-g{background:#86b94f;box-shadow:inset 0 0 0 .5px #79aa45}
+.t-d{background:repeating-linear-gradient(180deg,#8b5e3b 0 3px,#74492d 3px 5px)}
+.t-b{background:#8b5e3b;box-shadow:inset 0 0 0 2px #d39a5a}
+.t-p{background:#d9c59a;box-shadow:inset 0 0 0 1px #bfa776}
+.t-w{background:repeating-linear-gradient(180deg,#5fb0e4 0 4px,#8acbf0 4px 6px)}
+.t-t{background:radial-gradient(circle,#5fae48 0 35%,#2c6630 36% 65%,#86b94f 66%)}
+.t-s{background:repeating-linear-gradient(90deg,#b4502a 0 4px,#8d3a1c 4px 6px)}
+.sq.flag{outline:2px solid #ffd45a;outline-offset:-2px}
+.sw{width:18px;height:18px;border-radius:4px;border:2px solid var(--wood2);display:inline-block}
+/* old farm: aged paper, barn red, ruled borders */
+:root{--bg:#e9dcc0;--card:#f8efda;--ink:#33241a;--mut:#64503d;--line:#d6c29c;--g:#55653a;--gs:#ebe1c4;--soil:#a57c55;--warm:#933a29;--barn:#7e2f22;--wood:#7a5a3c;--wood2:#4a3524;--furrow:#73503a;--f:'Source Serif 4',Georgia,serif;--h:'Libre Caslon Text',Georgia,serif}
+@media(prefers-color-scheme:dark){:root{--bg:#231b14;--card:#31271d;--ink:#f3e7cc;--mut:#cdb993;--line:#564632;--g:#b4c283;--gs:#40372a;--warm:#e39a7a;--barn:#6d291f;--wood:#8d6d4c;--wood2:#c2a478}}
+body{background:var(--bg);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--bg) 62%,transparent),color-mix(in srgb,var(--bg) 25%,transparent)),var(--farm) center bottom 50px/auto 46vh no-repeat;filter:sepia(.35)}
+main{padding:14px 14px}.steps{margin:0 -14px 16px;padding:2px 14px 8px}
+.masthead{text-align:center;margin:0 0 16px}
+.frame{margin:0 0 -16px;padding:9px;background:linear-gradient(135deg,#8a6642,#5c412a 45%,#8a6642);border-radius:2px;box-shadow:0 4px 14px rgba(50,30,10,.35)}
+.frame .scene{display:block;width:100%;height:auto;border:6px solid #f4e9cf;outline:1px solid #47301f;box-sizing:border-box;filter:sepia(.18)}
+.title{position:relative;display:inline-block;font:700 24px var(--h);color:var(--barn);background:var(--card);padding:4px 22px;border:1px solid var(--wood2);outline:3px solid var(--card);box-shadow:0 0 0 4px var(--wood2)}
+@media(prefers-color-scheme:dark){.title{color:var(--ink)}}
+h1,h2,h3{font-family:var(--h);font-weight:700;letter-spacing:0}h1{font-size:27px;margin:4px 0 10px}h2{font-size:20px}h3{font-size:17px;color:var(--warm)}
+h1+.m{background:var(--card);border-left:3px solid var(--barn);padding:8px 12px}
+main>h1{display:block;text-align:center;background:var(--card);border-top:3px double var(--wood);border-bottom:3px double var(--wood);padding:8px}
+.m{font-size:16px;line-height:1.5}b,summary{font-weight:700}
+.card{background:var(--card);border:1px solid var(--wood);border-radius:2px;outline:1px solid var(--wood);outline-offset:-6px;box-shadow:0 3px 12px rgba(60,40,15,.2);padding:22px 20px}
+.card h2{border-bottom:1px solid var(--line);padding-bottom:8px}.card .row>h2{border:0;padding:0}
+.btn,.steps button,.seg,.step button{font-family:var(--f);font-weight:600;font-size:16px;border:1px solid var(--wood);border-radius:3px;background:var(--card);color:var(--ink)}
+.step button{font-size:20px}
+.btn.fill,.steps button[aria-current]{background:var(--barn);border-color:var(--barn);color:#fbf2dc}
+.seg{overflow:hidden}.seg button{font:600 16px var(--f)}.seg button[aria-pressed=true]{background:var(--g);color:var(--card)}
+nav{background:var(--barn);border-top:3px double #e8d3a6}nav button{font:600 15px var(--f);color:#f1ddb6;border-top:3px solid transparent;margin:0}nav button.on{color:#fff8e8;border-top-color:#f1ddb6}
+input,select{border:1px solid var(--wood);border-radius:3px;background:var(--card)}
+.tag{width:44px;height:44px;border-radius:50%;border:1px solid var(--wood);font-family:var(--h)}.tag.pic{background:#f3e6c6;padding:4px}
+.chips .tag{width:30px;height:30px;padding:1px;font-size:12px}.chips .btn[aria-pressed=true]{background:var(--gs);border:2px solid var(--barn)}
+img.px{display:block;width:100%;height:100%;object-fit:contain}
+.bed{gap:1px;padding:2px;border:4px solid var(--wood);border-radius:2px;background:var(--wood2);box-shadow:0 3px 8px rgba(60,40,15,.3);margin:4px}
+.cell,.cell[data-pic]{border-radius:1px;padding:1px;background:#d9c39a}.cell.flag{box-shadow:inset 0 0 0 3px var(--warm)}
+.bar,.track{background:var(--line);border-radius:2px}.bar i,.track i{border-radius:1px}
+.advice{border:1px solid var(--line);border-radius:2px;font-size:16px}.cal{font-size:16px}.cal div{border-radius:2px}.months{font-size:13px}
+.map{border:4px solid var(--wood)}
+.t-g{background:#a6ad74;box-shadow:inset 0 0 0 .5px #969d66}
+.t-d{background:repeating-linear-gradient(180deg,#9a7250 0 3px,#85603f 3px 5px)}
+.t-b{background:#d9c39a;box-shadow:inset 0 0 0 2px #7a5a3c}
+.t-p{background:#e8dbb8;box-shadow:inset 0 0 0 1px #c4ae80}
+.t-w{background:repeating-linear-gradient(180deg,#8fabb0 0 4px,#a9c0c1 4px 6px)}
+.t-t{background:radial-gradient(circle,#7d8a4c 0 35%,#55632f 36% 65%,#a6ad74 66%)}
+.t-s{background:repeating-linear-gradient(90deg,#9b4634 0 4px,#7e2f22 4px 6px)}
+.sq.flag{outline-color:var(--warm)}.card h2+.row{border-top:0}
+</style></head><body><main id="app"></main>
+<nav id="nav"></nav>
+<script>
+// s: start-indoors weeks before last frost; p: planting offset (days from last frost); d: days to harvest; n: plants per sq ft (0.5 = 1 plant per 2 sq ft)
+const C=[
+{id:'let',n:'Lettuce',per:4,p:-14,d:[45,60],how:'seed',h:2,look:'Harvest outer leaves. Bitter taste or a tall center stalk means it is done. Watch for slugs.'},
+{id:'rad',n:'Radish',per:16,p:-14,d:[25,35],how:'seed',h:1,look:'Pull when the top of the root is about 1 inch wide. Tiny holes in leaves are flea beetles.'},
+{id:'pea',n:'Snap peas',per:8,p:-10,d:[60,70],how:'seed',h:5,look:'Needs something to climb. Pick pods often so more keep coming.'},
+{id:'car',n:'Carrots',per:16,p:-7,d:[65,80],how:'seed',h:2,look:'Keep the soil surface damp until they sprout (can take 2–3 weeks). Thin crowded seedlings.'},
+{id:'bea',n:'Bush beans',per:9,p:20,d:[50,60],how:'seed',h:3,look:'Pick while pods are slim. Don’t handle wet plants. Watch for beetles.'},
+{id:'cuc',n:'Cucumber (trellis)',per:1,p:30,d:[55,65],how:'seed',h:5,look:'Water evenly. Check leaves for striped beetles and white powdery patches.'},
+{id:'zuc',n:'Zucchini',per:1/9,p:30,d:[45,60],how:'seed',h:3,look:'Pick at 6–8 inches. Look under leaves for egg clusters and at the stem base for borers.'},
+{id:'tom',n:'Tomato',per:1/4,p:30,d:[60,85],how:'seedling',h:6,look:'Stake or cage at planting. Water the soil, not leaves. Watch for spotted or yellowing lower leaves and big green caterpillars.'},
+{id:'pep',n:'Pepper',per:1,p:35,d:[65,85],how:'seedling',h:4,look:'Slow to start. Pick green, or wait for color.'},
+{id:'kal',n:'Kale',per:1,p:-10,d:[55,70],how:'seedling',h:4,look:'Pick lower leaves first. Green caterpillars mean cabbage worms; a row cover prevents them.'},
+// more vegetables
+{id:'pot',n:'Potatoes',per:1,p:-7,d:[70,120],how:'seed potato',look:'Pile soil or straw around stems as they grow. Check for striped beetles.'},
+{id:'oni',n:'Onions',per:9,p:-10,d:[90,120],how:'set',look:'Keep weeded. Ready when the tops flop over.'},
+{id:'bet',n:'Beets',per:9,p:-5,d:[55,70],how:'seed',look:'Thin seedlings. The thinnings are good to eat.'},
+{id:'spi',n:'Spinach',per:9,p:-20,d:[40,50],how:'seed',look:'Pick before hot weather sends up a flower stalk.'},
+{id:'cha',n:'Swiss chard',per:4,p:-10,d:[50,65],how:'seed',look:'Cut outer leaves and it keeps growing.'},
+{id:'bro',n:'Broccoli',per:1/2,p:-5,d:[55,75],how:'seedling',look:'Cut the head while buds are tight. Watch for cabbage worms.'},
+{id:'cab',n:'Cabbage',per:1,p:-5,d:[65,90],how:'seedling',look:'Harvest firm heads. Watch for cabbage worms.'},
+{id:'cau',n:'Cauliflower',per:1/2,p:-3,d:[60,80],how:'seedling',look:'Can be fussy. Keep evenly watered.'},
+{id:'tur',n:'Turnips',per:9,p:-5,d:[40,60],how:'seed',look:'Pull while still small and sweet.'},
+{id:'par',n:'Parsnips',per:9,p:-5,d:[100,130],how:'seed',look:'Slow to sprout. Sweeter after frost.'},
+{id:'pol',n:'Pole beans',per:8,p:20,d:[60,70],how:'seed',h:5,look:'Needs a tall support. Pick often.'},
+{id:'crn',n:'Sweet corn',per:2,p:20,d:[70,95],how:'seed',h:6,look:'Plant in a block so it pollinates. Takes a lot of room.'},
+{id:'egg',n:'Eggplant',per:1/2,p:37,d:[70,90],how:'seedling',h:4,look:'Loves heat. Pick while the skin is glossy.'},
+{id:'bas',n:'Basil',per:4,p:30,d:[50,70],how:'seedling',look:'Pinch off flowers. Very sensitive to cold.'},
+{id:'wsq',n:'Winter squash',per:1/9,p:25,d:[85,110],how:'seed',look:'Sprawls widely. Harvest when the rind resists a fingernail.'},
+{id:'pum',n:'Pumpkin',per:1/12,p:25,d:[90,115],how:'seed',look:'Needs lots of room. Harvest when hard and fully colored.'}];
+const BASE=C.length,HUE=[95,350,140,25,15,160,75,5,45,175,35,290,335,120,185,110,150,60,320,40,130,200,55,270,100,30,20];
+const NONE={n:0,w:0,l:0},def={beds:{...NONE},custom:[],frost:'2027-04-25',fall:'2027-10-10',sq:{},want:{},pics:true,done:{},tab:'plan',step:1,view:null};
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let S={...def,...read('garden3')};
+const save=()=>{try{localStorage.setItem('garden3',JSON.stringify(S))}catch(e){}};
+C.push(
+{id:'aru',n:'Arugula',per:4,p:-14,d:[35,50],how:'seed',look:'Pick young leaves. Small holes are usually flea beetles.'},
+{id:'mus',n:'Mustard greens',per:4,p:-14,d:[40,55],how:'seed',look:'Spicier in heat. Pick young.'},
+{id:'psl',n:'Parsley',per:4,p:-10,d:[70,90],how:'seedling',look:'Cut outer stems first.'},
+{id:'bru',n:'Brussels sprouts',per:1/2,p:50,d:[90,110],how:'seedling',look:'Long season. Flavor improves after frost. Watch for cabbage worms.'},
+{id:'cel',n:'Celery',per:4,p:20,d:[85,120],how:'seedling',look:'Needs steady water. Never let it dry out.'},
+{id:'dil',n:'Dill',per:1,p:0,d:[40,60],how:'seed',look:'Snip leaves as needed. Flowers attract helpful insects.'},
+{id:'koh',n:'Kohlrabi',per:4,p:-10,d:[45,65],how:'seed',look:'Harvest when the bulb is 2–3 inches wide.'},
+{id:'lek',n:'Leeks',per:4,p:-7,d:[100,140],how:'seedling',look:'Heap soil around stems to keep them white.'},
+{id:'rut',n:'Rutabaga',per:4,p:55,d:[90,100],how:'seed',look:'Sow in early summer for a fall harvest.'},
+{id:'mel',n:'Melon',per:1/4,p:35,d:[75,95],how:'seedling',look:'Loves heat. Pick when it smells sweet and slips off the vine.'},
+{id:'gar',n:'Garlic',per:4,p:175,d:[260,285],how:'clove',ow:true,look:'Plant in fall, mulch with straw, harvest next summer when lower leaves brown.'});
+const EASY=['let','rad','bea','pea','kal','cha','zuc','aru','mus','gar','dil','koh','pol','tur','bet','chv','thy','ore','mnt','sag','str','ras'],HARD=['cau','crn','pum','wsq','mel','cel','bru','egg','lek','app','pch','grp','wml'];
+const lvl=c=>c.id[0]==='x'?'':EASY.includes(c.id)?'Easy':HARD.includes(c.id)?'Tricky':'Medium';
+C.push(
+{id:'chv',g:'herb',n:'Chives',per:4,p:-14,d:[60,80],how:'seedling',look:'Snip from the base. Comes back every year.'},
+{id:'cil',g:'herb',n:'Cilantro',per:4,p:-7,d:[40,55],how:'seed',look:'Bolts in heat. Sow again every few weeks.'},
+{id:'mnt',g:'herb',n:'Mint (in a pot)',per:1,p:10,d:[60,90],how:'seedling',look:'Spreads aggressively, so keep it in a container.'},
+{id:'thy',g:'herb',n:'Thyme',per:1,p:10,d:[70,90],how:'seedling',look:'Likes drier soil. Trim after flowering.'},
+{id:'ore',g:'herb',n:'Oregano',per:1,p:10,d:[60,90],how:'seedling',look:'Cut often to keep it bushy.'},
+{id:'sag',g:'herb',n:'Sage',per:1/2,p:10,d:[75,90],how:'seedling',look:'Avoid soggy soil.'},
+{id:'ros',g:'herb',n:'Rosemary',per:1/2,p:20,d:[80,100],how:'seedling',look:'Usually won’t survive a New England winter outdoors. Bring it inside.'},
+{id:'str',g:'fruit',n:'Strawberries',per:1,p:-7,d:[410,440],how:'nursery plant',ow:true,harv:'June, the year after planting',look:'Pinch flowers the first year. Mulch with straw.'},
+{id:'blu',g:'fruit',n:'Blueberry bush',per:1/16,p:-7,d:[810,850],how:'nursery plant',ow:true,harv:'July, a couple of years after planting',look:'Needs acidic soil, so test first. Plant two varieties. Net against birds.'},
+{id:'ras',g:'fruit',n:'Raspberries',per:1/6,p:-7,d:[440,500],how:'nursery plant',ow:true,harv:'Summer of the second year',look:'Give them a support. They spread.'},
+{id:'grp',g:'fruit',n:'Grapes',per:1/32,p:0,d:[870,900],how:'nursery plant',ow:true,harv:'Fall, about the third year',look:'Needs a strong trellis and yearly pruning.'},
+{id:'app',g:'fruit',n:'Dwarf apple tree',per:1/64,p:-7,d:[880,920],how:'nursery plant',ow:true,harv:'Fall, after 2–4 years',look:'Usually needs a second variety nearby to fruit. Watch for pests in spring.'},
+{id:'pch',g:'fruit',n:'Dwarf peach tree',per:1/100,p:-7,d:[840,880],how:'nursery plant',ow:true,harv:'Late summer, after 2–3 years',look:'Cold winters and late frosts can cost you a crop.'},
+{id:'wml',g:'fruit',n:'Watermelon',per:1/12,p:35,d:[75,95],how:'seedling',look:'Choose a short-season variety. Loves heat.'});
+['bas','psl','dil'].forEach(i=>C.find(c=>c.id===i).g='herb');C.find(c=>c.id==='mel').g='fruit';
+const grp=c=>c.g||'veg',G_={veg:'vegetable',herb:'herb',fruit:'fruit'},BEDS={veg:NONE,herb:NONE,fruit:NONE};
+if(!S.g)S.g='veg';
+const switcher=()=>`<div class="seg wide">${[['veg','Vegetables'],['herb','Herbs'],['fruit','Fruit']].map(([v,t])=>`<button data-g="${v}" aria-pressed="${S.g===v}">My ${t.toLowerCase()}</button>`).join('')}</div>`;
+C.push(...(S.custom||[]));
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const col=c=>`hsl(${HUE[C.indexOf(c)%HUE.length]} 32% 42%)`,ABBR={lek:'Lk',bru:'Bu',mel:'Me',cab:'Cb',cau:'Cf',pot:'Pt',pol:'Pb',pea:'Sp',spi:'Sn',cha:'Ch',crn:'Cn',par:'Pn',pum:'Pk',bet:'Bt',bas:'Bs',bro:'Br',bea:'Bb',wsq:'Ws',zuc:'Zu'},ab=c=>ABBR[c.id]||esc(c.n.replace(/[^A-Za-z]/g,'').slice(0,2)),tag=c=>S.pics?`<span class="tag pic">${icon(c)}</span>`:`<span class="tag" style="background:${col(c)}">${ab(c)}</span>`;
+const cap=()=>mapOf(S.g)?keys(S.g).length:S.beds.n*S.beds.w*S.beds.l,stepOf=c=>c.per<1?Math.round(1/c.per):c.per===1?1:2;
+let q='';
+const D=s=>new Date(s+'T12:00'),add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x},f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const chosen=c=>S.want[c.id]||S.sq[c.id]>0,picked=()=>C.filter(c=>chosen(c)&&grp(c)===S.g),used=()=>picked().reduce((a,c)=>a+(S.sq[c.id]||0),0);
+const plants=c=>Math.floor((S.sq[c.id]||0)*c.per);
+const when=c=>{const a=S.planted&&S.planted[c.id]?D(S.planted[c.id]):add(D(S.frost),c.p);return{a,h1:add(a,c.d[0]),h2:add(a,c.d[1])}};
+
+// ---- crop illustrations: soft shading and a fine ink line, like an old seed catalog
+const SPR={},K=6;
+const mix=(c,k)=>{const p=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),g=(p[0]*.3+p[1]*.59+p[2]*.11);return'rgb('+p.map((v,i)=>{v=v*.76+g*.14+[150,115,70][i]*.1;return Math.round(k>0?v+(255-v)*k:v*(1+k))}).join(',')+')'};
+function sprite(parts){const c=document.createElement('canvas');c.width=c.height=24*K;const x=c.getContext('2d'),ink='#47301f';x.scale(K,K);x.lineCap='round';
+ const E=(cx,cy,rx,ry,col,ang=0)=>{x.save();x.translate(cx,cy);x.rotate(ang*Math.PI/180);const g=x.createRadialGradient(-rx*.4,-ry*.4,0,0,0,Math.max(rx,ry)*1.15);g.addColorStop(0,mix(col,.38));g.addColorStop(.55,mix(col,0));g.addColorStop(1,mix(col,-.28));x.beginPath();x.ellipse(0,0,rx,ry,0,0,7);x.fillStyle=g;x.fill();x.lineWidth=.32;x.strokeStyle=ink;x.stroke();x.restore()};
+ const L=(x1,y1,x2,y2,col,w=1)=>{const line=(cl,lw)=>{x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.lineWidth=lw;x.strokeStyle=cl;x.stroke()};line(ink,w*.8+.4);line(mix(col,0),w*.8)};
+ const P=(px,py,col)=>{x.beginPath();x.arc(px+.5,py+.5,.45,0,7);x.fillStyle=mix(col,0);x.fill()};
+ parts({E,L,P});return c.toDataURL()}
+const GR='#4f9a3a',LG='#86c94a',DK='#2f7040',ST='#5f8f32';
+const tuft=(a,h,y=8)=>{a.E(8.5,y-2,2,h,GR,-35);a.E(15.5,y-2,2,h,GR,35);a.E(12,y-3,2.2,h+.5,LG)};
+const leafy=(c1,c2,vein)=>a=>{a.E(6,14,4,7,c1,-38);a.E(18,14,4,7,c1,38);a.E(9,11,4,8,c2,-14);a.E(15,11,4,8,c2,14);a.E(12,15,5,6,c2);if(vein){a.L(12,9,12,21,vein);a.L(7,10,11,19,vein);a.L(17,10,13,19,vein)}};
+const heart=(wrap,core)=>a=>{a.E(5,15,4,6,wrap,-30);a.E(19,15,4,6,wrap,30);a.E(12,13,8.5,8.5,core);a.E(8,17,5,4,wrap,25);a.E(16,17,5,4,wrap,-25);a.L(12,7,12,13,'#dcefc0')};
+const globe=(body,cap,h=6.5)=>a=>{tuft(a,4,9);a.E(12,15,7,h,body);if(cap)a.E(12,11.5,6,3,cap);a.L(12,21,12,23,'#c9a36a')};
+const taper=(body,len)=>a=>{tuft(a,4.5);for(let i=0;i<len;i++)a.E(12,10+i,4.6-i*(4/len),1.6,body);a.P(10,12,'#ffd9a0');a.P(12,16,'#c9701f')};
+const herb=(leaf,size=2.4,flower)=>a=>{[[7,4],[12,2],[17,5]].forEach(([x,y],i)=>{a.L(12,22,x,y+2,ST);for(let k=0;k<3;k++){const t=k/3,px=x+(12-x)*t,py=y+(21-y)*t;a.E(px-2.2,py+1,size,size*.65,leaf,-30);a.E(px+2.2,py+2,size,size*.65,leaf,30)}a.E(x,y+1,size*.8,size,leaf);if(flower)a.E(x,y,2,2,flower)})};
+const pod=(c)=>a=>{a.L(4,4,13,2,ST);a.E(10,12,2.8,10,c,-38);a.E(16,13,2.6,9,c,-18);[[7,8],[9,11],[12,14],[16,11],[16,15]].forEach(([x,y])=>a.E(x,y,1.3,1.3,LG));a.E(5,5,3,2,DK,20)};
+const long=(c,stripe,flower)=>a=>{a.E(12,13,4.6,11,c,42);if(stripe)for(let i=0;i<5;i++)a.P(8+i*2,16-i*2,stripe);a.E(19,5,2,2,flower||ST)};
+const fruit=(c,rx=8,ry=7.5,ribs)=>a=>{a.E(12,14,rx,ry,c);if(ribs){a.E(12,14,rx*.42,ry,c);a.L(12,8,12,20,ribs)}a.E(9,11,1.6,1.2,'#ffe9c0');a.L(12,4,13,7,ST,2);a.E(9,7,3,1.4,GR,20);a.E(15,7,3,1.4,GR,-20)};
+const bush=(c,dot,r=2.2)=>a=>{a.E(12,12,10,8.5,c);a.E(7,15,6,5,c);a.E(17,15,6,5,c);[[7,10],[13,7],[17,12],[10,15],[15,18],[5,16]].forEach(([x,y])=>a.E(x,y,r,r,dot))};
+const tree=dot=>a=>{a.L(12,23,12,14,'#8a5630',3);a.E(12,9,10,8,GR);a.E(6,12,5,4,GR);a.E(18,12,5,4,GR);[[8,8],[15,6],[17,12],[10,13]].forEach(([x,y])=>a.E(x,y,2.3,2.3,dot))};
+const ART={
+ let:leafy(LG,'#b4e06a','#eef8cf'),rad:globe('#d8404e','#ee6a6e',5.5),pea:pod(GR),bea:pod('#6fae3c'),pol:pod('#8a5aa8'),
+ car:taper('#ee8a2a',13),par:taper('#ecdcae',13),cuc:long('#3f8a3a','#b9e08a','#ffd84a'),zuc:long('#2f6e38','#8fc56b','#ffc93c'),
+ tom:fruit('#e2452f'),pep:a=>{a.E(9,14,5,7,'#4ea53c',8);a.E(15,14,5,7,'#4ea53c',-8);a.E(12,15,4,7.5,'#5cb646');a.L(12,4,13,8,ST,2);a.E(8,11,1.4,2,'#c8f0a0')},
+ egg:a=>{a.E(13,14,6,9,'#6d3b8c',28);a.E(9,8,4,2.2,GR,35);a.E(13,6,3,2,GR,-20);a.L(8,7,5,3,ST,2);a.E(13,13,1.2,2.5,'#c9a0e0',28)},
+ kal:a=>{leafy(DK,'#3f8a55','#b8d8b0')(a);[[5,8],[9,4],[15,4],[19,8],[12,3]].forEach(([x,y])=>a.E(x,y,2.6,2.6,'#3f8a55'))},
+ pot:a=>{a.E(10,10,7,6,'#c99a5b',-25);a.E(15,16,7,5.5,'#b88650',-10);a.P(8,9,'#6e4a28');a.P(12,8,'#6e4a28');a.P(14,16,'#6e4a28');a.P(18,15,'#6e4a28')},
+ oni:a=>{globe('#d99a3e','#e8b866')(a);a.L(8,13,10,20,'#a86a25');a.L(16,13,14,20,'#a86a25')},
+ gar:a=>{globe('#efe6d6','#d9c4dd',6)(a);a.L(9,13,10,20,'#b79fb8');a.L(15,13,14,20,'#b79fb8')},
+ bet:globe('#8e2150','#b23a6c'),tur:globe('#f0ead8','#a85aa0'),rut:globe('#e8c66a','#8a4a8c'),
+ koh:a=>{[[5,4],[12,2],[19,4]].forEach(([x,y])=>{a.L(12,14,x,y+3,'#9cc46a');a.E(x,y+2,3,3,GR)});a.E(12,16,7,6.5,'#b6d97a')},
+ spi:leafy('#2f7a3a','#4a9c42','#bfe0a0'),mus:leafy('#8cbc3c','#b2d455','#f1f7c6'),aru:herb('#5aa23c',2.6),
+ cha:a=>{[[7,'#d8404e'],[12,'#f0b02a'],[17,'#d8404e']].forEach(([x,c])=>a.L(12,22,x,9,c,2));a.E(6,8,4,7,DK,-22);a.E(18,8,4,7,DK,22);a.E(12,7,4.5,7,GR);a.L(12,4,12,12,'#f0b02a')},
+ cel:a=>{[8,11,14,17].forEach((x,i)=>a.L(x,22,x+i-1.5,8,'#b9dc7c',2));a.E(7,7,4,3.5,GR);a.E(12,4,4,3.5,LG);a.E(18,7,4,3.5,GR)},
+ lek:a=>{a.E(8,7,2.4,8,DK,-28);a.E(16,7,2.4,8,DK,28);a.E(12,6,2.2,7,GR);a.L(12,10,12,21,'#eef0d8',5);a.L(10,22,9,23,'#c9a36a');a.L(14,22,15,23,'#c9a36a')},
+ bro:a=>{a.L(12,23,12,14,'#a8cc70',5);[[7,11],[17,11],[12,7],[9,7],[15,7],[12,12]].forEach(([x,y])=>a.E(x,y,4.5,4.2,'#3f8a46'))},
+ cau:a=>{a.E(5,16,4,7,GR,-35);a.E(19,16,4,7,GR,35);[[8,11],[16,11],[12,8],[12,13]].forEach(([x,y])=>a.E(x,y,5,4.6,'#f4eed8'));a.E(12,20,8,3,LG)},
+ cab:heart('#6aa84a','#a9d676'),
+ bru:a=>{a.L(12,23,12,4,'#9cc46a',3);[[8,18],[16,16],[8,12],[16,10],[9,6],[15,5]].forEach(([x,y])=>a.E(x,y,3.2,3,'#6aa84a'));a.E(12,3,4,2.5,GR)},
+ crn:a=>{a.E(12,11,5,9.5,'#f4cb3a');for(let y=4;y<18;y+=3)for(let x=9;x<16;x+=3)a.P(x,y,'#d89a1c');a.E(7,15,2.6,9,GR,-20);a.E(17,15,2.6,9,GR,20)},
+ pum:fruit('#ee8426',10,8,'#b85a12'),wsq:a=>{a.E(12,9,4.5,6,'#e8c27a');a.E(12,16,7.5,6.5,'#e3b766');a.L(12,1,12,3,ST,2)},
+ mel:a=>{fruit('#d9c58a',9,8.5)(a);[[7,13],[10,17],[14,11],[17,15],[13,19],[16,19]].forEach(([x,y])=>a.P(x,y,'#f6eccb'))},
+ wml:a=>{a.E(12,13,10.5,9,'#3f8a3a');[-6,0,6].forEach(d=>a.E(12+d,13,1.2,8.2,'#2a5f2c'));a.L(12,2,13,4,ST,2)},
+ bas:a=>{a.L(12,22,12,8,ST,2);[[7,16],[17,16],[7,10],[17,10],[12,6]].forEach(([x,y])=>a.E(x,y,5,3.6,'#4aa644',(x-12)*5))},
+ mnt:herb('#58b878',2.8),psl:a=>{[[7,8],[12,5],[17,9],[9,13],[15,14]].forEach(([x,y])=>{a.L(12,22,x,y,ST);a.E(x-2,y,2.5,2.2,GR);a.E(x+2,y,2.5,2.2,GR);a.E(x,y-2,2.5,2.2,LG)})},
+ cil:herb('#6fba4a',2.2),dil:herb('#7aa85a',1.6,'#f2d94a'),chv:a=>{for(let i=0;i<7;i++)a.L(8+i*1.3,22,4+i*2.7,6,GR);a.E(5,5,2.8,2.6,'#b57cc8');a.E(19,5,2.8,2.6,'#b57cc8');a.E(12,3,2.8,2.6,'#c691d8')},
+ thy:herb('#6d9474',1.7,'#d9a8d8'),ore:herb('#5f9a48',2.3),sag:herb('#9ab89a',2.8),ros:herb('#3f7a62',2,'#8aa0e8'),
+ str:a=>{a.E(12,11,8,5,'#e23a3a');for(let i=0;i<8;i++)a.E(12,12+i,7.4-i*.85,1.6,'#e23a3a');[[9,11],[13,13],[16,10],[11,16],[14,18]].forEach(([x,y])=>a.P(x,y,'#ffe08a'));a.E(8,6,4,2,GR,25);a.E(16,6,4,2,GR,-25);a.E(12,4,2,3,LG)},
+ blu:bush('#3f8a46','#4a6ad0',2.6),ras:bush('#4f9a3a','#d8356a',2.6),
+ grp:a=>{[[8,9],[13,9],[17,10],[10,13],[15,13],[12,17],[16,16],[13,21]].forEach(([x,y])=>a.E(x,y,3,3,'#7b4aa8'));a.L(12,6,12,2,'#8a5630',2);a.E(7,5,4,3,GR,20)},
+ app:tree('#d8342f'),pch:tree('#ffa45c'),_:a=>{a.L(12,22,12,11,ST,2);a.E(7,10,5,3,LG,30);a.E(17,9,5,3,GR,-30);a.E(12,21,8,2.5,'#8b5e3b')}};
+function sprites(){Object.entries(ART).forEach(([id,fn])=>SPR[id]=sprite(fn))}
+const icon=c=>`<img class="px" src="${SPR[c.id]||SPR._}" alt="">`;
+// ---- the farm, drawn like an old print, for the season on screen
+const farms={};
+function farm(){const d=S.view?D(S.view):today0(),m=d.getMonth(),key=m<2||m===11?'winter':m<5?'spring':m<8?'summer':'fall';
+ if(farms[key])return{key,url:farms[key]};
+ const Z={spring:{sky:['#b9cbc6','#f1e6c8'],far:'#a9b18c',mid:'#98a268',near:'#7f8c4e',field:'#8a6243',row:'#b98f62',leaf:['#8c9c5a','#d9b0a4'],ink:'#4a3524'},
+  summer:{sky:['#a9c1c4','#f3e3b8'],far:'#9ba57c',mid:'#b5a45c',near:'#72813f',field:'#86603c',row:'#b08a50',leaf:['#63743c','#7d8c48'],ink:'#43301f'},
+  fall:{sky:['#d9b58c','#f5e2b4'],far:'#ab9472',mid:'#c09a50',near:'#94753c',field:'#7d5636',row:'#b58a52',leaf:['#a8552c','#c58a35'],ink:'#43301f'},
+  winter:{sky:['#b3bec4','#ece6da'],far:'#c3c5c2',mid:'#dcd9d0',near:'#e9e5da',field:'#9a8a79',row:'#e8e3d6',leaf:['#6b6254','#8a8172'],ink:'#43362a'}}[key];
+ let seed=11;const rnd=(a,b)=>{seed=(seed*16807)%2147483647;return a+seed%1000/1000*(b-a)},n=v=>v.toFixed(1),ink=Z.ink;
+ const P=(d,f,s=ink,w=1)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ let o=`<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${Z.sky[0]}"/><stop offset="1" stop-color="${Z.sky[1]}"/></linearGradient></defs><rect width="400" height="200" fill="url(#s)"/><circle cx="318" cy="44" r="19" fill="#f6dc9a" opacity=".9"/>`;
+ [[70,38],[205,26],[268,66]].forEach(([x,y])=>o+=P(`M${x-30} ${y+6}q8-12 20-7q6-13 22-6q14-4 18 7q12 0 16 6z`,'#f8f1de','none'));
+ o+=P('M0 104Q60 76 128 96T262 88T400 92V200H0z',Z.far,ink,.6)+P('M0 122Q90 102 190 118T400 108V200H0z',Z.mid,ink,.7);
+ for(let i=0;i<90;i++){const x=rnd(0,400),y=rnd(116,134);o+=`<path d="M${n(x)} ${n(y)}l${n(rnd(5,12))} -1" stroke="${ink}" stroke-width=".5" opacity=".35"/>`}
+ const tree=(x,y,r)=>{o+=P(`M${x-3} ${y}l1-${r}h4l1 ${r}z`,'#6d4a30');if(key==='winter'){for(let i=-3;i<4;i++)o+=P(`M${x} ${y-r}q${i*r/6} ${-r/3} ${i*r/3.2} ${-r+Math.abs(i)*r/8}`,'none',ink,1.4);return}
+  for(let i=0;i<26;i++){const a=rnd(0,6.28),k=Math.sqrt(rnd(0,1));o+=`<circle cx="${n(x+Math.cos(a)*k*r*.9)}" cy="${n(y-r*1.5+Math.sin(a)*k*r*.75)}" r="${n(rnd(r*.22,r*.4))}" fill="${Z.leaf[i%2]}" stroke="${ink}" stroke-width=".4"/>`}};
+ tree(44,136,24);tree(372,132,20);tree(336,126,11);
+ // silo and barn
+ o+=P('M196 140V74q13-16 26 0V140z','#b9ab93')+P('M196 74q13-16 26 0z','#6f5a4a');for(let y=84;y<140;y+=11)o+=P(`M196 ${y}h26`,'none',ink,.5);
+ o+=P('M106 142V98l12-22l34-16l34 16l12 22v44z','#9b3b2b',ink,1.3)+P('M100 100l16-27l36-18l36 18l16 27l-7 1l-13-22l-32-16l-32 16l-13 22z',key==='winter'?'#f4f1e8':'#4e3a2e',ink,1.1);
+ for(let x=114;x<198;x+=9)o+=P(`M${x} 100v42`,'none','#6e2419',.6);
+ o+=P('M136 142v-30h32v30z','#7c2c20','#efe2c4',2)+P('M136 112l32 30m0-30l-32 30M152 112v30','none','#efe2c4',1.6)+P('M144 80h16v15h-16z','#f0d79a','#efe2c4',2)+P('M152 80v15M144 87h16','none',ink,.7);
+ // windmill
+ o+=P('M262 142l12-72l12 72M266 118h16M269 100h10M264 134l18-18M268 112l13-12','none',ink,1.4);
+ for(let i=0;i<10;i++){const a=i*Math.PI/5;o+=P(`M274 68L${n(274+Math.cos(a-.13)*20)} ${n(68+Math.sin(a-.13)*20)}L${n(274+Math.cos(a+.13)*20)} ${n(68+Math.sin(a+.13)*20)}z`,'#d8cbb0',ink,.7)}o+=P('M274 68l24-3l5-7v17l-5-7','#9b3b2b',ink,.8);
+ // field with furrows running to the barn
+ o+=P('M0 146Q200 134 400 146V200H0z',Z.near,ink,.9)+P('M46 200L140 147H236L372 200z',Z.field,ink,.9);
+ for(let i=0;i<9;i++){const x=60+i*37;o+=P(`M${x} 200L${n(145+i*11)} 148`,'none',Z.row,key==='winter'?2.4:3.4)}
+ for(let i=0;i<70;i++){const x=rnd(0,400),y=rnd(150,198);if(x>n(140-(y-147)*1.8)&&x<236+(y-147)*2.6)continue;o+=P(`M${n(x)} ${n(y)}l-2-6m2 6l1-7m-1 7l4-5`,'none',ink,.6)}
+ // fence
+ for(let x=6;x<400;x+=30){if(x>96&&x<290)continue;o+=P(`M${x} 170v-26l3-3l3 3v26z`,'#a88a68',ink,.8)}
+ o+=P('M0 150h96M0 161h96M292 150h108M292 161h108','none','#6d5238',2.4);
+ farms[key]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="1200" height="600">${o}</svg>`);
+ return{key,url:farms[key]}}
+function scene(){const{key,url}=farm();document.body.style.setProperty('--farm',`url("${url}")`);
+ return `<header class="masthead"><figure class="frame"><img class="scene" src="${url}" alt="An old farm with a red barn, silo and windmill in ${key}"></figure><div class="title">Farmer’s Helper</div></header>`}
+// ---- containers. POTS: [name, gallons of mix each, pack size, pack price] (Home Depot, Dec 26, 2026)
+const POTS=[['Small pot, 1 gal',.75,12,20.03],['12 in. planter',4,1,9.97],['Large pot, 7 gal',6,5,29.31],['Extra large, 20 gal',17,5,78.82]];
+// plants per pot for each size; 0 means the pot is too small
+const POT={bas:[1,3,3,5],chv:[1,2,3,4],psl:[1,2,3,4],cil:[1,3,4,6],dil:[0,2,3,4],mnt:[0,1,1,2],thy:[1,1,2,3],ore:[1,1,2,3],sag:[0,1,1,2],ros:[0,1,1,1],
+ str:[0,2,3,6],blu:[0,0,0,1],ras:[0,0,0,1],grp:[0,0,0,1],app:[0,0,0,1],pch:[0,0,0,1],wml:[0,0,0,1],mel:[0,0,0,1],
+ tom:[0,0,1,1],pep:[0,1,1,3],egg:[0,0,1,2],cuc:[0,0,1,2],zuc:[0,0,0,1],pot:[0,0,1,2],let:[1,3,4,8],spi:[1,4,6,12],aru:[1,4,6,12],mus:[1,3,4,8],kal:[0,1,1,3],cha:[0,1,2,4],rad:[4,12,18,40],car:[0,12,18,40],bea:[0,3,4,9]};
+const WINTER=['chv','mnt','thy','ore','sag','ros','str','blu','ras','grp','app','pch'];
+const potsOf=c=>(S.pots||[]).filter(x=>x.crop===c.id),potN=c=>potsOf(c).reduce((a,x)=>a+POT[x.crop][x.size],0);
+function potCard(){const list=C.filter(c=>POT[c.id]&&grp(c)===S.g).sort((a,b)=>a.n.localeCompare(b.n)),mine=(S.pots||[]).filter(x=>list.some(c=>c.id===x.crop));
+ const sizes=(crop,sel)=>POTS.map((p,i)=>POT[crop][i]?`<option value="${i}" ${i===sel?'selected':''}>${p[0]}</option>`:'').join('');
+ if(!list.length)return'';
+ const pick=list.some(c=>c.id===potPick)?potPick:(list.find(chosen)||list[0]).id;
+ return `<div class="card"><h2>Pots</h2><p class="m">Grow in containers with or without beds.</p>${mine.map(x=>{const c=C.find(k=>k.id===x.crop),n=POT[x.crop][x.size];return `<div class="row">${tag(c)}<div class="grow"><b>${esc(c.n)}</b><div class="m">${n} plant${n>1?'s':''}</div><select data-psize="${x.id}" aria-label="pot size">${sizes(x.crop,x.size)}</select></div><button class="btn" data-x="unpot" data-v="${x.id}" aria-label="remove pot">✕</button></div>`}).join('')}
+ <label>Plant<select id="potcrop">${list.map(c=>`<option value="${c.id}" ${c.id===pick?'selected':''}>${esc(c.n)}</option>`).join('')}</select></label><label>Pot<select id="potsize">${sizes(pick)}</select></label><button class="btn fill" data-x="addpot">Add a pot</button>
+ <p class="m" style="margin-top:10px">Only sizes big enough for that plant are listed. Use potting mix, not garden soil, and a pot with drainage holes. Compact or patio varieties do best.</p></div>`}
+let potPick=null;
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='potcrop'){potPick=t.value;draw()}else if(t.dataset.psize){S.pots=S.pots.map(x=>x.id===t.dataset.psize?{...x,size:+t.value}:x);save();draw()}});
+// ---- your own drawing: one square = 1 ft. b raised bed, d dirt, p path, w water, t tree, s shed
+const TER={b:'Raised bed',d:'Dirt',p:'Path',w:'Water',t:'Tree',s:'Shed',g:'Grass'};
+const mapOf=g=>S.map?.[g]?.on?S.map[g]:null,soil=t=>t==='b'||t==='d';
+const sqs=m=>{const o=[];for(let y=0;y<(m.l||0);y++)for(let x=0;x<(m.w||0);x++)o.push('0.'+x+'.'+y);return o};
+const keys=g=>{const m=mapOf(g);return m?sqs(m).filter(k=>soil(m.t[k])):keysOf(bedsOf(g))};
+const count=(m,t)=>sqs(m).filter(k=>m.t[k]===t).length;
+// feet of raised-bed edge, for lumber
+const edge=m=>sqs(m).filter(k=>m.t[k]==='b').reduce((n,k)=>{const[,x,y]=k.split('.').map(Number);return n+[[1,0],[-1,0],[0,1],[0,-1]].filter(([i,j])=>x+i<0||x+i>=m.w||y+j<0||y+j>=m.l||m.t['0.'+(x+i)+'.'+(y+j)]!=='b').length},0);
+const isGround=()=>{const m=mapOf(S.g);return m?!count(m,'b'):!!S.ground};
+// ---- layout: cells are keyed bed.x.y; automatic until you place something yourself
+let brush=null,arm='';
+const bedsOf=g=>g===S.g?S.beds:(S.gardens?.[g]||BEDS[g]);
+const keysOf=B=>{const o=[];for(let b=0;b<B.n;b++)for(let y=0;y<B.l;y++)for(let x=0;x<B.w;x++)o.push(b+'.'+x+'.'+y);return o};
+const around=k=>{const[b,x,y]=k.split('.').map(Number),o=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(i||j)o.push(b+'.'+(x+i)+'.'+(y+j));return o};
+function arrange(g){const B=bedsOf(g),m={},list=C.filter(c=>S.sq[c.id]>0&&grp(c)===g).sort((a,b)=>(b.h||2)-(a.h||2)),size=B.w*B.l,beds=Array.from({length:B.n},()=>[]),free=x=>size-x.length;
+ if(mapOf(g)){const q_=list.flatMap(c=>Array(S.sq[c.id]).fill(c.id));keys(g).forEach((k,i)=>{if(q_[i])m[k]=q_[i]});return m}
+ if(!size||!B.n)return m;
+ const past=g==='veg'?(S.history||[]).filter(h=>h.year<season()&&h.year>=season()-3):[];
+ const clash=(x,id)=>x.some(o=>bad(o,id))?1:0,repeats=(b,id)=>past.reduce((n,h)=>n+Object.entries(h.gardens.veg||{}).filter(([k,o])=>k.startsWith(b+'.')&&fam(o)&&fam(o)===fam(id)).length,0);
+ list.forEach(c=>{let k=S.sq[c.id];while(k>0){const rank=i=>[free(beds[i])?0:1,clash(beds[i],c.id),repeats(i,c.id),-free(beds[i])];const best=beds[beds.map((_,i)=>i).sort((i,j)=>{const a=rank(i),b=rank(j);return a.map((v,n)=>v-b[n]).find(v=>v)||0})[0]];const take=Math.min(k,free(best));if(!take)break;for(let i=0;i<take;i++)best.push(c.id);k-=take}});
+ beds.forEach((a,b)=>a.forEach((id,i)=>m[b+'.'+(i%B.w)+'.'+Math.floor(i/B.w)]=id));return m}
+function fill(){const P=picked().filter(c=>S.sq[c.id]>0||!potN(c)),sq={...S.sq};picked().forEach(c=>sq[c.id]=0);let total=0,more=true;
+ while(more){more=false;P.forEach(c=>{const st=stepOf(c);if(total+st<=cap()&&sq[c.id]<Math.max(16,st)){sq[c.id]+=st;total+=st;more=true}})}
+ S.sq=sq;S.pos={...S.pos,[S.g]:arrange(S.g)}}
+function cells(g){const K=keys(g),m={},list=C.filter(c=>S.sq[c.id]>0&&grp(c)===g),man=S.pos?.[g]||{};
+ const n={};K.forEach(k=>{const id=man[k];if(id&&list.some(c=>c.id===id)&&(n[id]||0)<S.sq[id]){m[k]=id;n[id]=(n[id]||0)+1}});
+ list.forEach(c=>{while((n[c.id]||0)<S.sq[c.id]){const k=K.find(k=>!m[k]&&around(k).some(a=>m[a]===c.id))||K.find(k=>!m[k]);if(!k)break;m[k]=c.id;n[c.id]=(n[c.id]||0)+1}});
+ return m}
+// ---- neighbors (common companion-planting advice) and crop rotation
+const ALL_=['oni','gar','lek','chv'],LEG=['pea','bea','pol'],BRA=['kal','bro','cab','cau','bru','koh'],CUR=['cuc','zuc','wsq','pum','mel','wml'];
+const BAD=[[ALL_,LEG,'onion-family plants can slow peas and beans'],[['pot'],['tom','egg'],'they share blight and pests'],[['pot'],CUR,'they compete and can spread disease'],[['tom'],BRA,'both are heavy feeders and tend to do poorly side by side'],[['tom'],['crn'],'the same caterpillar attacks both'],[['dil'],['car'],'mature dill can stunt carrots'],[['pol'],['bet'],'they can stunt each other'],[['str'],BRA,'cabbage-family plants can hold strawberries back'],[['ras'],['pot','tom','egg','pep'],'they can pass a soil disease to raspberries']];
+const bad=(a,b)=>BAD.find(([x,y])=>(x.includes(a)&&y.includes(b))||(x.includes(b)&&y.includes(a)));
+const FAM={nightshade:['tom','pep','egg','pot'],'cabbage family':[...BRA,'rad','tur','rut','aru','mus'],'pea and bean':LEG,'squash family':CUR,onion:ALL_,'carrot family':['car','par','cel','psl','dil','cil'],'beet family':['bet','spi','cha']};
+const fam=id=>Object.keys(FAM).find(f=>FAM[f].includes(id)),name=id=>esc(C.find(c=>c.id===id)?.n||'');
+const season=()=>D(S.frost).getFullYear();
+function checks(g,m){const flag=new Set(),near={},rot={};
+ Object.keys(m).forEach(k=>around(k).forEach(a=>{const r=m[a]&&bad(m[k],m[a]);if(r){flag.add(k);flag.add(a);near[[m[k],m[a]].sort().join()]=r[2]}}));
+ if(g==='veg')(S.history||[]).filter(h=>h.year<season()&&h.year>=season()-3).forEach(h=>Object.keys(m).forEach(k=>{const was=h.gardens.veg?.[k],F=fam(m[k]);if(F&&was&&fam(was)===F){flag.add(k);(rot[h.year]=rot[h.year]||new Set()).add(name(m[k]))}}));
+ return{flag,near:Object.entries(near).map(([p,why])=>`${p.split(',').map(name).join(' next to ')}: ${why}`),rot:Object.entries(rot).map(([y,n])=>`Same plant family in the same spot as ${y}: ${[...n].join(', ')}`)}}
+const modeSeg=()=>`<div class="seg wide">${[['','Simple beds'],['1','Draw my own']].map(([v,t])=>`<button data-x="mode" data-v="${v}" aria-pressed="${!!mapOf(S.g)===!!v}">${t}</button>`).join('')}</div>`;
+const fenceBox=()=>`<label class="chk"><input type="checkbox" data-fence="1" ${fenced()?'checked':''}><span>Put a fence around it<br><span class="m">${fenced()?'Keeps out rabbits and helps against groundhogs.':'Cheaper, but animals can get at lettuce, peas and beans.'}</span></span></label>`;
+function mapCell(k,d,m,chk){const t=d.t[k]||'g',c=C.find(x=>x.id===m[k]);
+ return `<button class="sq t-${t}${chk.flag.has(k)?' flag':''}" data-x="map" data-cell="${k}" aria-label="${c?esc(c.n):TER[t]}">${c?(S.pics?icon(c):`<b style="background:${col(c)}">${ab(c)}</b>`):''}</button>`}
+function drawStep(){const d=mapOf(S.g),m=cells(S.g),chk=checks(S.g,m),P=picked();if(cap())S.pos={...S.pos,[S.g]:m};
+ if(!brush||(brush[0]!=='@'&&brush!=='erase'&&!P.some(c=>c.id===brush)))brush='@b';
+ const chip=(v,label)=>`<button class="btn" data-x="brush" data-v="${v}" aria-pressed="${brush===v}">${label}</button>`;
+ const num=(k,t,hi)=>`<label>${t}<input type="number" inputmode="numeric" min="1" max="${hi}" data-m="${k}" value="${d[k]||''}" placeholder="e.g. 10"></label>`;
+ const size=`${num('w','Width of your space (ft)',24)}${num('l','Length (ft)',40)}`,ready=d.w&&d.l;
+ const notes=(chk.near.length||chk.rot.length)?`<div class="advice" style="white-space:normal"><b>Worth moving (outlined squares)</b>${[...chk.near,...chk.rot].map(t=>`<div style="margin-top:6px">${t}</div>`).join('')}</div>`:'';
+ return `<h1>Draw your space</h1>${switcher()}<div class="card"><h2>Your space</h2>${modeSeg()}${ready?`<details><summary>${d.w} × ${d.l} ft · change</summary>${size}</details>`:size}${fenceBox()}</div>
+ ${!ready?'':`<div class="card"><h2>Draw and plant</h2><p class="m">Pick a tool, then tap or drag on the grid. One square is 1 ft. North is at the top.</p>
+ <h3>Ground</h3><div class="chips">${Object.entries(TER).map(([t,n])=>chip('@'+t,`<i class="sw t-${t}"></i>${n}`)).join('')}</div>
+ <h3>Plants</h3>${P.length?`<div class="chips">${P.map(c=>chip(c.id,tag(c)+esc(c.n))).join('')}${chip('erase','Remove plant')}</div><p class="m">Plants go on raised beds or dirt.</p>`:'<p><button class="btn" data-step="2">Choose crops first</button></p>'}
+ <div class="map" style="grid-template-columns:repeat(${d.w},1fr);max-width:${d.w*34}px">${sqs(d).map(k=>mapCell(k,d,m,chk)).join('')}</div>
+ <p class="${used()>cap()?'warn':'m'}">${used()} of ${cap()} plantable sq ft used</p>${P.length&&cap()?`<p><button class="btn" data-x="fill">${arm==='fill'?'Tap again to replace plants':'Fill it for me'}</button> <button class="btn" data-x="clear">${arm==='clear'?'Tap again to clear':'Clear plants'}</button></p>`:''}${notes}</div>`}`}
+// drag to paint
+let painting=false,last='';
+function paint(k){const g=S.g,d=mapOf(g),m=cells(g),old=m[k],sq={...S.sq};
+ const drop=()=>{if(old){sq[old]--;delete m[k]}};
+ if(brush[0]==='@'){const t=brush[1];S.map={...S.map,[g]:{...d,t:{...d.t,[k]:t}}};if(!soil(t))drop()}
+ else if(brush==='erase')drop();
+ else{if(!soil(d.t[k])||old===brush)return;drop();sq[brush]=(sq[brush]||0)+1;m[k]=brush}
+ S.sq=sq;S.pos={...S.pos,[g]:m};
+ const el=document.querySelector(`.map [data-cell="${k}"]`),tmp=document.createElement('div');tmp.innerHTML=mapCell(k,mapOf(g),m,{flag:new Set()});el.className=tmp.firstChild.className;el.innerHTML=tmp.firstChild.innerHTML}
+const sqAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.map .sq');
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.map .sq');if(!c)return;e.preventDefault();painting=true;last=c.dataset.cell;paint(last)});
+document.addEventListener('pointermove',e=>{if(!painting)return;const c=sqAt(e);if(c&&c.dataset.cell!==last){last=c.dataset.cell;paint(last)}});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(!painting)return;painting=false;save();draw()}));
+document.addEventListener('click',e=>{const c=e.target.closest('.map .sq');if(c&&!e.detail){paint(c.dataset.cell);save();draw()}});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.m;if(!k)return;const v=Math.min(+t.max,Math.max(1,Math.round(+t.value)||1));S.map={...S.map,[S.g]:{...S.map[S.g],[k]:v}};save();draw()});
+function layoutStep(){return (mapOf(S.g)?drawStep():bedStep())+potCard()}
+function bedStep(){
+ if(brush?.[0]==='@')brush=null;
+ const B=S.beds,max=cap(),m=cells(S.g),chk=checks(S.g,m),P=picked();if(max)S.pos={...S.pos,[S.g]:m};
+ const bw=Math.min(100,Math.max(30,B.w*10.5));
+ const cell=k=>{const c=C.find(x=>x.id===m[k]),fl=chk.flag.has(k)?' flag':'',look=c?(S.pics?'data-pic':`style="background:${col(c)}"`):'',inner=c?(S.pics?icon(c):ab(c)):'';
+  return `<button class="cell${fl}" data-x="cell" data-cell="${k}" aria-label="${c?esc(c.n):'empty square'}" ${look}>${inner}</button>`};
+ const map=max?Array.from({length:B.n},(_,b)=>`<div class="bed" style="width:${bw}%;max-width:${B.w*48}px;grid-template-columns:repeat(${B.w},1fr)">${keysOf({...B,n:1}).map(k=>cell(b+k.slice(1))).join('')}</div>`).join(''):'';
+ if(brush!=='erase'&&!P.some(c=>c.id===brush))brush=P[0]?.id||null;
+ const bc=C.find(c=>c.id===brush),chip=(v,label)=>`<button class="btn" data-x="brush" data-v="${v}" aria-pressed="${brush===v}">${label}</button>`;
+ const notes=(chk.near.length||chk.rot.length)?`<div class="advice" style="white-space:normal"><b>Worth moving (outlined squares)</b>${[...chk.near,...chk.rot].map(t=>`<div style="margin-top:6px">${t}</div>`).join('')}${chk.near.length?'<div class="m" style="margin-top:6px">Companion advice is mostly gardeners’ experience, not firm science.</div>':''}</div>`:'';
+ const num=(k,t,lo,hi,ph)=>`<label>${t}<input type="number" inputmode="numeric" min="${lo}" max="${hi}" data-b="${k}" value="${B[k]||''}" placeholder="${ph}"></label>`;
+ const size=`${num('n','Number of beds',1,6,'e.g. 2')}${num('w','Width of each (ft)',1,20,'e.g. 4')}${num('l','Length (ft)',2,40,'e.g. 8')}<p class="m">Up to 4 ft wide is easy to reach across. Leave about 2 ft between beds.</p>`;
+ return `<h1>Lay out your space</h1>${switcher()}<div class="card"><h2>Your space</h2>${modeSeg()}<div class="seg wide" style="margin:0 0 8px">${[['','Raised beds'],['1','In the ground']].map(([v,t])=>`<button data-x="ground" data-v="${v}" aria-pressed="${!!S.ground===!!v}">${t}</button>`).join('')}</div><label class="chk"><input type="checkbox" data-fence="1" ${fenced()?'checked':''}><span>Put a fence around it<br><span class="m">${fenced()?'Keeps out rabbits and helps against groundhogs.':'Cheaper, but animals can get at lettuce, peas and beans.'}</span></span></label>${max?`<details><summary>${B.n} bed${B.n>1?'s':''}, ${B.w} × ${B.l} ft · change</summary>${size}</details>`:size}</div>
+ ${!max?'':!P.length?`<div class="card"><p>No ${G_[S.g]==='vegetable'?'vegetables':G_[S.g]==='herb'?'herbs':'fruit'} chosen yet.</p><button class="btn fill" data-step="2">Choose crops</button></div>`:`
+ <div class="card"><h2>Plant your beds</h2><p class="${used()>max?'warn':'m'}">${used()} of ${max} sq ft planted${used()>max?' — too full, remove some':''}</p><div class="bar"><i style="width:${used()/max*100}%"></i></div>
+ <p class="m" style="margin-top:12px">Pick a crop, then tap squares. North is at the top, where tall plants go.${bc&&bc.per<1?` <b>${esc(bc.n)} needs ${stepOf(bc)} squares per plant.</b>`:''}</p>
+ <div class="chips">${P.map(c=>chip(c.id,tag(c)+esc(c.n))).join('')}${chip('erase','Eraser')}</div>
+ <p><button class="btn" data-x="fill">${arm==='fill'?'Tap again to replace layout':'Fill it for me'}</button> <button class="btn" data-x="clear">${arm==='clear'?'Tap again to clear':'Clear'}</button></p>
+ <div class="seg">${[['','Letters'],['1','Pictures']].map(([v,t])=>`<button data-view="${v}" aria-pressed="${!!S.pics===!!v}">${t}</button>`).join('')}</div><div class="beds${S.ground?' inground':''}">${map}</div>${notes}</div>
+ <div class="card"><h2>How much of each</h2>${P.map(c=>`<div class="row">${tag(c)}<div class="grow" data-open="${c.id}" style="cursor:pointer"><b>${esc(c.n)} ›</b><div class="m">${plants(c)} plant${plants(c)===1?'':'s'}</div></div><div class="step"><button aria-label="less ${esc(c.n)}" data-c="${c.id}" data-v="-${stepOf(c)}">−</button><b>${S.sq[c.id]||0}</b><button aria-label="more ${esc(c.n)}" data-c="${c.id}" data-v="${stepOf(c)}">+</button></div></div>`).join('')}<p class="m">Numbers are square feet.</p></div>`}`}
+// ---- timeline helpers
+const span=()=>{const y=season();return[D(y+'-03-01'),D(y+'-11-30')]};
+const pct=d=>{const[a,b]=span();return Math.max(0,Math.min(100,(d-a)/(b-a)*100))};
+function track(c){const w=when(c),si=starts(c),bar=(k,a,b)=>pct(b)>pct(a)?`<i class="${k}" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%"></i>`:'';
+ const end=c.ow?w.a:new Date(Math.min(Math.max(w.h2,add(w.h1,21)),Math.max(D(S.fall),w.h1)));
+ return `<div class="track">${si?bar('in',si,w.a):''}${c.ow?bar('gr',w.a,span()[1]):bar('gr',w.a,w.h1)+bar('hv',w.h1,end)}</div>`}
+const months=()=>`<div class="months">${['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'].map(m=>`<span>${m}</span>`).join('')}</div>`;
+const legend=()=>`<p class="m"><span class="key" style="background:var(--soil);margin-left:0"></span>indoors<span class="key" style="background:var(--g)"></span>growing<span class="key" style="background:var(--warm)"></span>harvest</p>`;
+const takes=c=>c.harv?'fruits in later years':`${c.d[0]}–${c.d[1]} days to harvest`;
+// ---- the steps
+const STEPS=['Season','Crops','Layout','Shop','Plant','Grow','Harvest'];
+const fenced=()=>S.fence!==false;
+document.addEventListener('change',e=>{if(e.target.dataset.fence){S.fence=e.target.checked;save();draw()}});
+const nowD=()=>S.view?D(S.view):today0();
+const none=what=>`<div class="card"><p>Choose what you want to grow and ${what} shows up here.</p><button class="btn fill" data-step="2">Choose crops</button></div>`;
+function seasonStep(){const fr=D(S.frost),fl=D(S.fall),days=Math.round((fl-fr)/864e5);
+ const row=(t,d)=>`<div class="row"><div class="grow">${t}</div><b style="white-space:nowrap">${d}</b></div>`;
+ return `<h1>Your growing season</h1><p class="m">Rough timing first. Everything else is worked out from these two dates.</p>
+ <div class="card"><label>Last spring frost<input type="date" data-k="frost" value="${S.frost}"></label><label>First fall frost<input type="date" data-k="fall" value="${S.fall}"></label><p class="m">Starting averages for northeast Massachusetts. Change them if you live elsewhere. About ${days} frost-free days.</p></div>
+ <div class="card"><h2>The year, roughly</h2>${row('Plan and buy seeds','Jan – Feb')}${row('Start seeds indoors',f(add(fr,-70))+' – '+f(add(fr,-21)))}${row('Sow cool crops outside',f(add(fr,-21))+' – '+f(fr))}${row('Plant warm crops',f(add(fr,20))+' – '+f(add(fr,37)))}${row('Main harvest','Jul – Sep')}${row('Clean up',f(fl)+' on')}</div>`}
+function cropStep(){
+ const n=all().length;
+ const row=c=>`<div class="row pick" data-n="${esc((c.n+' '+lvl(c)).toLowerCase())}" ${(c.n+' '+lvl(c)).toLowerCase().includes(q)?'':'hidden'}>${tag(c)}<div class="grow" data-open="${c.id}" style="cursor:pointer"><b>${esc(c.n)}</b><div class="m">${lvl(c)?lvl(c)+' · ':''}${takes(c)}${POT[c.id]?' · pot-friendly':''}</div>${track(c)}</div><button class="btn${chosen(c)?' fill':''}" data-add="${c.id}">${chosen(c)?'Added':'Add'}</button></div>`;
+ return `<h1>What do you want to grow?</h1><p class="m">Each bar shows roughly when it’s in the ground, March to November. Tap a name for details.</p>${switcher()}
+ <div class="card"><p><b>${n} chosen</b>${n?': '+all().map(c=>esc(c.n)).join(', '):''}</p><input class="wide" id="q" type="search" placeholder="Search a name, or type easy" value="${esc(q)}">${months()}${legend()}
+ ${C.filter(c=>grp(c)===S.g).sort((a,b)=>a.n.localeCompare(b.n)).map(row).join('')}
+ <details><summary>Add your own</summary><form id="own">
+ <label>Name<input name="n" required maxlength="30"></label>
+ <label>Sq ft per plant<input name="a" type="number" step="0.25" min="0.1" max="16" value="1" required></label>
+ <label>Planted as<select name="how"><option value="seed">Seed</option><option value="seedling">Seedling</option></select></label>
+ <label>Weeks after last frost<input name="wk" type="number" min="-8" max="12" value="2" required></label>
+ <label>Days to harvest<input name="d" type="number" min="15" max="200" value="60" required></label>
+ <p class="m">Use a minus number for weeks before frost. Your seed packet has these.</p><button class="btn fill">Add to garden</button></form></details></div>`}
+const DEPTH={let:'¼',rad:'½',pea:'1',car:'¼',bea:'1',cuc:'1',zuc:'1',bet:'½',spi:'½',cha:'½',tur:'¼',par:'½',pol:'1',crn:'1½',wsq:'1',pum:'1',aru:'¼',mus:'¼',dil:'¼',koh:'¼',rut:'½',cil:'¼'};
+function howTo(c){const gap=Math.max(1,Math.round(12/Math.sqrt(c.per))),space=c.per>=1?`${Math.round(c.per)} per square, about ${gap} in. apart`:`1 plant per ${Math.round(1/c.per)} sq ft`;
+ const how={seed:`Sow seed ${DEPTH[c.id]?DEPTH[c.id]+' in. deep':'at the depth on the packet'}, then keep the soil damp until it sprouts.`,seedling:c.id==='tom'?'Bury the stem deeper than it sat in the pot, then water well.':'Set it at the same depth as in its pot, then water well.',set:'Push each set in until just the tip shows.','seed potato':'Plant pieces about 4 in. deep, eyes up.',clove:'Plant cloves 2 in. deep, pointed end up, then mulch.','nursery plant':'Dig a hole twice as wide as the pot and set it at the same depth.'}[c.how];
+ return potsOf(c).length?`${potsOf(c).length} pot${potsOf(c).length>1?'s':''} (${potN(c)} plant${potN(c)>1?'s':''}): fill with potting mix, ${c.how==='seed'?'sow as the packet says':'set in at the same depth'} and water until it drains.${S.sq[c.id]?` In the bed: ${how} ${space}.`:''}`:`${how} ${space}.`}
+function plantStep(){const L=all().map(c=>({c,w:when(c)})).sort((a,b)=>(starts(a.c)||a.w.a)-(starts(b.c)||b.w.a));
+ if(!L.length)return `<h1>Planting</h1>${none('your planting order')}`;
+ const prep=[isGround()?'Mark out the plot':'Mark out the space and build the beds','Test the soil (ask for a lead test near older houses)',isGround()?'Clear the grass and weeds, loosen the soil and mix in compost':'Fill the beds with soil mix',...(fenced()?['Put up the fence']:[])].map(t=>`<label class="chk"><input type="checkbox" data-d="prep:${t}" ${S.done['prep:'+t]?'checked':''}><span>${t}</span></label>`).join('');
+ return `<h1>Planting</h1><p class="m">In order, earliest first.</p><div class="card"><h2>Get ready</h2>${prep}</div>
+ ${L.map(({c,w})=>{const done=S.planted?.[c.id];return `<div class="card"><div class="row" style="border:0;padding-top:0">${tag(c)}<div class="grow" data-open="${c.id}" style="cursor:pointer"><b>${esc(c.n)} ›</b><div class="m">${done?'Planted '+f(w.a):(c.how==='seed'?'Sow':'Plant')+' about '+f(w.a)}</div></div></div>${tips()?`<p class="m">${howTo(c)}</p>`:''}${opts(c)}
+ ${done?`<label>Planted on<input type="date" data-planted="${c.id}" value="${done}"></label>`:`<button class="btn" data-x="planted" data-v="${c.id}">Mark as planted today</button>`}</div>`}).join('')}`}
+function growStep(){const P=all(),now=nowD();if(!P.length)return `<h1>Growing</h1>${none('what each plant needs')}`;
+ return `<h1>Growing</h1><p class="m">Where each plant is now and what it needs.</p>${P.map(c=>{const st=stage(c,now);return `<div class="card" data-open="${c.id}" style="cursor:pointer"><div class="row" style="border:0;padding-top:0">${tag(c)}<div class="grow"><b>${esc(c.n)} ›</b><div class="m">${st.t}</div></div></div>${tips()?`<p class="m">${esc(c.look)}</p>`:''}</div>`}).join('')}${(P.some(potN)?'<div class="card"><h2>Watering pots</h2><p class="m">Pots dry out much faster than beds. Check daily in warm weather and water until it drains from the bottom.</p></div>':'')+(P.some(c=>S.sq[c.id]>0)?waterCard():P.some(potN)?'':'<div class="card"><p class="m">Place crops on your layout to get watering amounts.</p></div>')}`}
+function harvestStep(){const P=all();if(!P.length)return `<h1>Harvest</h1>${none('your harvest timeline')}`;
+ const L=P.map(c=>({c,w:when(c)})).sort((a,b)=>a.w.h1-b.w.h1),yr=d=>d.getFullYear()===season()?'':' '+d.getFullYear();
+ return `<h1>Harvest</h1><div class="card"><h2>When to expect it</h2>${months()}${L.map(({c,w})=>`<div class="row" data-open="${c.id}" style="cursor:pointer"><div class="grow"><b>${esc(c.n)}</b><div class="m">${c.harv?c.harv:`${f(w.h1)}${yr(w.h1)} – ${f(w.h2)}${yr(w.h2)}`}</div>${track(c)}</div></div>`).join('')}</div>
+ <div class="card"><h2>Log what you pick</h2>${logForm()}<p class="m">Totals are in the Journal.</p></div>`}
+function plan(){const i=S.step||1,body=[seasonStep,cropStep,layoutStep,()=>switcher()+(all().length||cap()?shop():'<h1>Shopping list</h1>'+none('your shopping list')),plantStep,growStep,harvestStep][i-1]();
+ return `<div class="steps">${STEPS.map((t,n)=>`<button data-step="${n+1}" ${i===n+1?'aria-current="step"':''}>${n+1} ${t}</button>`).join('')}</div>${body}
+ <div class="pager">${i>1?`<button class="btn" data-step="${i-1}">‹ ${STEPS[i-2]}</button>`:'<span></span>'}${i<7?`<button class="btn fill" data-step="${i+1}">Next: ${STEPS[i]} ›</button>`:''}</div>`}
+// ---- one calendar for everything
+let month=null;
+function events(){const E=[],push=(d,t,h)=>E.push({d,t,h});
+ all().forEach(c=>{const w=when(c),n=esc(c.n),si=starts(c);
+  if(si){push(si,`Start ${n} indoors`);push(add(w.a,-7),`Harden off ${n}`)}
+  push(w.a,`${c.how==='seed'?'Sow':'Plant'} ${n}`);sowings(c).forEach(d=>push(d,`Sow more ${n}`));
+  push(w.h1,`${n}: first harvest`,1);if(!c.ow&&w.h2<=D(S.fall))push(w.h2,`${n}: harvest peak ends`,1)});
+ push(D(S.frost),'Average last spring frost');push(D(S.fall),'Average first fall frost');
+ return E.sort((a,b)=>a.d-b.d)}
+function calendar(){const P=all(),E=events();
+ if(!month){const t=nowD(),nx=E.find(e=>e.d>=t)||{d:t};month=iso(P.length?nx.d:t).slice(0,7)}
+ const first=D(month+'-01'),days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),inM=E.filter(e=>iso(e.d).startsWith(month));
+ const grid=['S','M','T','W','T','F','S'].map(d=>`<div class="m">${d}</div>`).join('')+'<div></div>'.repeat(first.getDay())+Array.from({length:days},(_,i)=>{const k=month+'-'+String(i+1).padStart(2,'0'),ev=inM.filter(e=>iso(e.d)===k);return `<div class="${ev.length?(ev.some(e=>e.h)?'hv':'ev'):''}${k===iso(nowD())?' now':''}">${i+1}</div>`}).join('');
+ return `<h1>Calendar</h1>${P.length?`<div class="card"><h2>${season()} season</h2>${months()}${[...P].sort((a,b)=>when(a).a-when(b).a).map(c=>`<div data-open="${c.id}" style="cursor:pointer;margin-top:12px"><b>${esc(c.n)}</b>${track(c)}</div>`).join('')}${legend()}</div>`:none('your season timeline')}
+ <div class="card"><div class="row" style="border:0;padding-top:0"><button class="btn" data-x="mon" data-v="-1" aria-label="previous month">‹</button><h2 class="grow" style="text-align:center;margin:0">${first.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h2><button class="btn" data-x="mon" data-v="1" aria-label="next month">›</button></div><div class="cal">${grid}</div>
+ ${inM.map(e=>`<div class="row"><b style="width:58px;flex:none">${f(e.d)}</b><div class="grow">${e.t}</div></div>`).join('')||'<p class="m" style="margin-top:12px">Nothing this month.</p>'}</div>`}
+// ---- start indoors (weeks before planting out) and repeat sowing (days apart)
+const START={tom:7,pep:9,egg:9,bro:5,cab:5,cau:5,bru:5,kal:5,cel:11,lek:10,bas:6,psl:10,mel:3,wml:3,chv:9,thy:10,ore:9,sag:8,ros:12,mnt:10};
+const REPEAT={let:14,rad:14,aru:14,spi:14,mus:14,tur:14,car:21,bea:21,cil:21,dil:21,bet:21},COOL=['let','rad','aru','spi','mus','cil'];
+const starts=c=>S.start?.[c.id]&&START[c.id]?add(when(c).a,-7*START[c.id]):null;
+function sowings(c){const out=[];if(!S.repeat?.[c.id]||!REPEAT[c.id])return out;const a=when(c).a,y=a.getFullYear(),hot=[D(y+'-06-15'),D(y+'-07-31')];
+ for(let d=add(a,REPEAT[c.id]);add(d,c.d[0])<=D(S.fall)&&out.length<12;d=add(d,REPEAT[c.id]))if(!(COOL.includes(c.id)&&d>=hot[0]&&d<=hot[1]))out.push(d);return out}
+function opts(c){const s=starts(c),r=sowings(c);
+ return (START[c.id]?`<label class="chk"><input type="checkbox" data-start="${c.id}" ${S.start?.[c.id]?'checked':''}><span>Start from seed indoors${s?`<br><span class="m">Sow indoors about ${f(s)}, harden off from ${f(add(when(c).a,-7))}</span>`:''}</span></label>`:'')+
+ (REPEAT[c.id]?`<label class="chk"><input type="checkbox" data-rep="${c.id}" ${S.repeat?.[c.id]?'checked':''}><span>Sow again every ${REPEAT[c.id]/7} weeks${S.repeat?.[c.id]?`<br><span class="m">${r.length?'Again '+r.map(f).join(', ')+(COOL.includes(c.id)?'. Skips midsummer heat.':''):'No time for another sowing before frost.'}</span>`:''}</span></label>`:'')}
+// Home Depot list prices looked up Dec 26, 2026
+const HD='https://www.homedepot.com/';
+const L={wood:'p/2-in-x-10-in-x-10-ft-2-Prime-Ground-Contact-Pressure-Treated-Lumber-288723/301877042',soil:'p/1-5-cu-ft-Organic-Raised-Bed-Mix-Soil-193-27/327554726',fence:'b/Lumber-Composites-Fencing-Gates-Welded-Wire-Fencing/Metal/50-ft/N-5yc1vZc3lpZ1z0vb5jZ1z115d6',post:'b/Outdoors-Garden-Center-Garden-Fencing/Posts/N-5yc1vZbx6jZ1z22x4z',net:'b/Outdoors-Garden-Center-Plant-Support/Trellis/N-5yc1vZbx6iZ1z0rymd',cage:'p/42-in-Ring-Tomato-Cage-89748HD/323365048',hose:'p/3-8-in-x-50-ft-Heavy-Duty-Garden-Drip-Irrigation-Soaker-Hose-CVGSP38050DA/331017674',test:'p/Rapitest-Soil-Test-Kit-40-Tests-1601/306652730',seed:'b/Outdoors-Garden-Center-Plant-Seeds-Vegetable-Seeds/N-5yc1vZc8qo',tom:'p/Bonnie-Plants-19-oz-Celebrity-Tomato-Vegetable-Plant-0219/308819322'};
+// boards needed, cutting every side from 10 ft lumber
+function boards(B){const cuts=[];for(let i=0;i<B.n*2;i++)for(let side of [B.l,B.w]){while(side>10){cuts.push(10);side-=10}cuts.push(side)}
+ const bins=[];cuts.sort((a,b)=>b-a).forEach(c=>{const i=bins.findIndex(r=>r>=c);i<0?bins.push(10-c):bins[i]-=c});return bins.length}
+function shop(){
+ const B=S.beds,P=picked(),dm=mapOf(S.g),nBed=dm?count(dm,'b'):S.ground?0:cap(),wood=dm?Math.ceil(edge(dm)/10):boards(B),bags=Math.ceil(nBed*10/12/1.5),fence=dm?2*((dm.w||0)+(dm.l||0))+5:2*(B.n*B.w+(B.n-1)*2+B.l)+5,rolls=Math.ceil(fence/50),posts=Math.ceil(Math.ceil(fence/6)/10),hoses=Math.ceil(cap()/80),tom=P.find(c=>c.id==='tom');
+ let total=0,left=0,missing=0;
+ const item=(id,t,note,cost,link,own)=>{const k=S.g+':'+id;if(S.hide?.[k])return '';if(S.price?.[k]!=null){cost=S.price[k];note='Your price';link=null}
+  if(cost==null)missing++;else{total+=cost;if(!S.done[id])left+=cost}
+  if(S.edit)return `<div class="row"><div class="grow">${t}</div><input type="number" inputmode="decimal" step="0.01" min="0" style="width:92px" aria-label="price" placeholder="price" data-price="${k}" value="${cost==null?'':cost.toFixed(2)}"><button class="btn" ${own?`data-drop="${id}"`:`data-hide="${k}"`} aria-label="remove">✕</button></div>`;
+  return `<div class="row"><label class="chk grow" style="margin:0"><input type="checkbox" data-d="${id}" ${S.done[id]?'checked':''}><span>${t}<br><span class="m">${note}${link?` · <a href="${HD+L[link]}" target="_blank" rel="noopener" style="color:var(--warm)">Home Depot</a>`:''}</span></span></label><b style="white-space:nowrap">${cost==null?'<span class="m">no price</span>':'$'+cost.toFixed(2)}</b></div>`};
+ const bed=S.g!=='fruit'&&nBed>0;
+ const hard=!cap()?'<p class="m">Set your bed size in Layout to estimate hardware for beds.</p>':[!bed?'':item('lum',`${wood} boards, 2×10 × 10 ft`,'$17.28 each, ground-contact treated',wood*17.28,'wood'),
+  !bed?'':item('screw','Deck screws','For the corners',null),
+  !bed?item('soil','Compost and mulch','Amount depends on your plants',null):item('soil',`${bags} bags raised bed mix`,'$7.97 per 1.5 cu ft, fills 10 in. deep',bags*7.97,'soil'),
+  !fenced()?'':item('fen',`${rolls} roll${rolls>1?'s':''} rabbit fence, 40 in. × 50 ft`,`$35.98 each, you need about ${fence} ft`,rolls*35.98,'fence'),
+  !fenced()?'':item('post',`${posts} pack${posts>1?'s':''} of 10 fence posts, 4 ft`,'$61.54 per pack',posts*61.54,'post'),
+  P.some(c=>['pea','cuc','pol'].includes(c.id))?item('tre','Trellis netting, 5 × 8 ft','For climbing plants',6.98,'net'):'',
+  tom&&plants(tom)+potN(tom)?item('cage',`${plants(tom)+potN(tom)} tomato cage${plants(tom)+potN(tom)>1?'s':''}, 42 in.`,'$4.98 each',(plants(tom)+potN(tom))*4.98,'cage'):'',
+  item('wat',`${hoses} soaker hose${hoses>1?'s':''}, 50 ft`,'$19.98 each',hoses*19.98,'hose'),
+  dm&&bed&&count(dm,'d')?item('comp','Compost','For the in-ground squares',null):'',
+  dm&&count(dm,'p')?item('path',`Wood chips or straw for ${count(dm,'p')} sq ft of path`,'Price in store',null):'',
+  item('tst','Soil test kit','Home kit',18.97,'test'),
+  item('too','Trowel, gloves, straw mulch, rain gauge','Price these in store',null)].join('');
+ const PL={tom:4.98,pep:5.30,bas:6.43};
+ const have=id=>(S.seeds||[]).find(x=>x.crop===id);
+ const seeds=P.map(c=>{const n=plants(c)+potN(c)||1,k='s_'+c.id,fromSeed=c.how==='seed'||starts(c);
+  if(fromSeed&&have(c.id))return `<div class="row"><div class="grow">${esc(c.n)}<div class="m">You have seeds (${have(c.id).year})</div></div><b class="m">$0</b></div>`;
+  if(fromSeed&&c.how!=='seed')return item(k,esc(c.n),'1 seed packet, started indoors',2.98,'seed');
+  if(c.how==='seed')return item(k,esc(c.n),'1 seed packet',2.98,'seed');
+  if(c.how==='seedling')return item(k,esc(c.n),`${n} plant${n===1?'':'s'}${PL[c.id]?'':', price estimated from tomato plants'}`,n*(PL[c.id]||4.98),c.id==='tom'?'tom':null);
+  return item(k,esc(c.n),`About ${n} ${c.how}s`,null)}).join('')+(P.some(c=>starts(c))?item('tray','Seed-starting tray, mix and light','For starting indoors',null):'');
+ const stock=(S.seeds||[]).map(x=>{const age=season()-x.year,old=age>=(['oni','par','lek'].includes(x.crop)?2:4);return `<div class="row"><div class="grow">${name(x.crop)}<div class="m">Bought ${x.year}${old?' · old seed, sprout-test a few first':''}</div></div><button class="btn" data-x="unseed" data-v="${x.crop}" aria-label="remove">✕</button></div>`}).join('');
+ const onhand=`<div class="card"><h2>Seeds I have</h2>${stock||'<p class="m">Add packets you already own so they drop off the total.</p>'}<form id="seedf" style="margin-top:8px"><label>Crop<select name="crop">${C.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select></label><label>Year bought<input name="year" type="number" min="2015" max="2040" value="${new Date().getFullYear()}" required></label><button class="btn fill">Add seeds</button></form></div>`;
+ const potted=(S.pots||[]).filter(x=>P.some(c=>c.id===x.crop)),gals=potted.reduce((a,x)=>a+POTS[x.size][1],0),bagsP=Math.ceil(gals/8);
+ const potRows=potted.length?POTS.map(([t,,pack,price],i)=>{const n=potted.filter(x=>x.size===i).length,packs=Math.ceil(n/pack);return n?item('pot'+i,`${t}: ${n} needed`,pack>1?`${packs} pack${packs>1?'s':''} of ${pack}, $${price} each`:`$${price} each`,packs*price):''}).join('')+item('mix',`${bagsP} bag${bagsP>1?'s':''} potting mix, 32 qt.`,'$7.97 each',bagsP*7.97):'';
+ const extra=(S.extra||[]).filter(x=>x.g===S.g).map(x=>item(x.id,esc(x.n),'Added by you',x.cost,null,true)).join(''),hidden=Object.keys(S.hide||{}).filter(k=>k.startsWith(S.g+':')).length;
+ return `<h1>Shopping list</h1><button class="btn${S.edit?' fill':''}" data-edit="1">${S.edit?'Done editing':'Edit list'}</button><div class="card"><p class="m">Estimated total</p><h1>$${total.toFixed(0)}</h1><p>$${left.toFixed(0)} still to buy</p><p class="m">Before tax and delivery. ${missing} item${missing===1?' has':'s have'} no price and ${missing===1?'is':'are'} not counted. Home Depot prices vary by store, checked Dec 26, 2026.</p></div>
+ ${potRows?`<div class="card"><h2>Pots and potting mix</h2>${potRows}</div>`:''}<div class="card"><h2>Hardware</h2>${hard}</div><div class="card"><h2>Seeds and plants</h2>${seeds}</div>
+ ${onhand}
+ <div class="card"><h2>Your items</h2>${extra}<form id="extra" style="margin-top:8px"><label>Item<input name="n" required maxlength="50"></label><label>Price ($)<input name="c" type="number" step="0.01" min="0"></label><button class="btn fill">Add item</button></form>${hidden?`<p style="margin-top:12px"><button class="btn" data-restore="1">Restore ${hidden} removed</button></p>`:''}</div>`}
+
+// ---- watering: 1 in. of water on 1 sq ft = 0.62 gallons
+const THIRSTY=['bro','bru','cab','cau','koh','cuc','zuc','mel','wsq','pum','cel'];
+const inches=c=>THIRSTY.includes(c.id)?1.5:1;
+const rain=()=>S.rain&&Date.now()-S.rain.at<7*864e5?S.rain.v:0;
+const gal=(c,r)=>(S.sq[c.id]||0)*0.62*Math.max(0,inches(c)-r);
+const amt=g=>g===0?'none':g<1?'under 1 gal':Math.round(g)+' gal';
+const often=(c,now)=>{const n=Math.round((now-when(c).a)/864e5);return n>=0&&n<=14?'Lightly every day, so the top inch stays damp':'Deeply 2–3 times a week'};
+let rainMsg='',rainBusy=false;
+async function lookupRain(zip){rainBusy=true;rainMsg='';draw();let v=null,note='',url='';
+ try{const z=await(await fetch('https://api.zippopotam.us/us/'+zip)).json(),pl=z.places[0];
+  const w=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pl.latitude}&longitude=${pl.longitude}&daily=precipitation_sum&past_days=7&forecast_days=1&precipitation_unit=inch&timezone=auto`)).json();
+  v=w.daily.precipitation_sum.slice(0,7).reduce((a,x)=>a+(x||0),0);note='From Open-Meteo weather data for '+pl['place name']+'.'}
+ catch(e){try{if(sample&&(await sample.limits()).webSearch){const r=await sample.json(`Today is ${iso(today0())}. Search the web for total rainfall in inches over the last 7 days at or near US zip code ${zip}. Reply with only JSON: {"inches": number or null, "note": "station or place, date range, under 25 words", "url": "source URL"}. Use null unless a source gives figures for those dates. Never guess.`,{webSearch:true,cache:false});
+   if(typeof r.inches==='number'&&r.inches>=0&&r.inches<30){v=r.inches;note='Claude’s web estimate, please verify: '+(r.note||'');url=/^https:\/\//.test(r.url)?r.url:''}else rainMsg='No reliable rain total found. Enter it from a rain gauge.'}
+  else rainMsg='Rain lookup isn’t available here. Enter it from a rain gauge.'}catch(x){rainMsg='Rain lookup didn’t work. Try again, or enter it yourself.'}}
+ if(v!==null)S.rain={v:Math.round(v*100)/100,at:Date.now(),note,url};
+ rainBusy=false;save();draw()}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-rainget]')||rainBusy)return;const z=(S.zip||'').trim();if(!/^\d{5}$/.test(z)){rainMsg='Enter a 5-digit zip code.';draw();return}lookupRain(z)});
+document.addEventListener('input',e=>{if(e.target.id==='zip'){S.zip=e.target.value;save()}});
+function waterCard(){const P=all(),r=rain(),now=S.view?D(S.view):today0(),out=c=>now>=when(c).a&&now<=add(when(c).h2,30)&&now<=add(D(S.fall),14),live=P.filter(out),list=live.length?live:P,total=list.reduce((a,c)=>a+gal(c,r),0);
+ return `<div class="card"><h2>Watering</h2><p>${live.length?'This week':'Once everything is planted'}: about <b>${amt(total)} a week</b>, in 2–3 mornings.</p>
+ <label>Zip code<input id="zip" inputmode="numeric" maxlength="5" style="width:96px" value="${esc(S.zip||'')}"></label><button class="btn" data-rainget="1">${rainBusy?'Looking…':'Get last week’s rain'}</button>
+ ${rainMsg?`<p class="warn">${rainMsg}</p>`:''}${r||S.rain?.note?`<p class="m">${esc(S.rain?.note||'')} ${S.rain?.url?`<a href="${esc(S.rain.url)}" target="_blank" rel="noopener" style="color:var(--warm)">Source</a>`:''}</p>`:''}
+ <label>Rain in the last 7 days (in.)<input type="number" inputmode="decimal" step="0.1" min="0" max="10" data-rain="1" value="${r||''}" placeholder="0"></label>
+ ${list.map(c=>`<div class="row" data-open="${c.id}" style="cursor:pointer">${tag(c)}<div class="grow"><b>${esc(c.n)}</b><div class="m">${often(c,now)}</div></div><b style="white-space:nowrap">${amt(gal(c,r))}</b></div>`).join('')}
+ <p class="m">Amounts are per week for that whole planting. Check first: if soil is dry 2 in. down, water. Hot, windy weeks need more. A 2-gallon watering can makes this easy to measure.</p></div>`}
+document.addEventListener('change',e=>{if(e.target.dataset.rain){S.rain={v:Math.max(0,+e.target.value||0),at:Date.now()};save();draw()}});
+const all=()=>C.filter(chosen),tips=()=>S.tips!==false;
+function applyDays(){C.forEach(c=>{c.d0=c.d0||c.d;const n=S.days?.[c.id];c.d=n?[n,n+14]:c.d0})}
+function weekTasks(ws){const we=add(ws,6),inW=d=>d>=ws&&d<=we,out=[];let live=false;
+ all().forEach(c=>{const w=when(c),n=esc(c.n);
+  const si=starts(c);if(si){if(inW(si))out.push(`Start ${n} seeds indoors (${f(si)})`);if(inW(add(w.a,-7)))out.push(`Harden off ${n}: a little more time outdoors each day`)}
+  sowings(c).forEach(d=>{if(inW(d))out.push(`Sow more ${n} (${f(d)})`)});
+  if(inW(w.a))out.push(`${c.how==='seed'?'Sow':c.how==='seedling'&&si?'Plant out':'Plant'} ${n} (${f(w.a)})`);
+  if(inW(w.h1))out.push(`First ${n} should be ready (${f(w.h1)})`);else if(w.h1<ws&&ws<=add(w.h2,14)&&ws<=add(D(S.fall),14))out.push(`Harvest ${n}`);
+  if(we>=w.a&&ws<=add(w.h2,14)&&ws<=add(D(S.fall),14))live=true});
+ const potted=all().filter(c=>potN(c)&&we>=when(c).a&&ws<=add(D(S.fall),14));
+ if(potted.length)out.push('Check pots every day and water until it drains');
+ if(all().some(c=>potN(c)&&WINTER.includes(c.id))&&D(S.fall)>=ws&&D(S.fall)<=we)out.push('Protect potted perennials from winter cold, and bring rosemary indoors');
+ if(live&&tips())out.push('Check soil moisture and water','Look under leaves for bugs and eggs','Pull small weeds');
+ if(!out.length){const t=Math.round((D(S.frost)-ws)/864e5);
+  if(ws>D(S.fall))out.push('Clear dead plants and cover the soil','Note what did well');
+  else if(t>75)out.push('Settle your plant list','Order seeds (January or February)');
+  else if(t>35)out.push('Buy seeds',isGround()?'Test your soil once it thaws':'Price lumber and soil','Measure and mark your plot');
+  else if(t>-14)out.push(isGround()?'Clear the grass and mix in compost, once the soil isn’t soggy':'Build beds and add soil',...(fenced()?['Put up the fence']:[]));
+  else if(live)out.push('Water as needed');else out.push('Nothing scheduled')}
+ return out}
+function today(){
+ const now=S.view?D(S.view):today0(),mon=add(now,-((now.getDay()+6)%7)),fr=D(S.frost);
+ const wk=(title,ws)=>`<div class="card"><h2>${title} <span class="m">${f(ws)} – ${f(add(ws,6))}</span></h2>${weekTasks(ws).map(x=>{const id=iso(ws)+x;return `<label class="chk"><input type="checkbox" data-d="${id}" ${S.done[id]?'checked':''}><span>${x}</span></label>`}).join('')}</div>`;
+ const jump=[['Today',''],['Apr',add(fr,-10)],['May',add(fr,32)],['July',add(fr,85)]];
+ return `<h1>Your week</h1>${S.view?`<p class="warn">Previewing ${f(now)}</p>`:''}
+ ${all().length?'':none('your weekly list')}
+ ${wk('This week',mon)}${wk('Next week',add(mon,7))}
+ <div class="card"><h2>Preferences</h2><label class="chk"><input type="checkbox" data-tips="1" ${tips()?'checked':''}><span>Show beginner tips<br><span class="m">Turn off if you’ve gardened before.</span></span></label>
+ <p><button class="btn" data-x="reset">${arm==='reset'?'Tap again to erase your plan':'Start over'}</button><br><span class="m">Clears crops, layout, checklists and harvest log. Photos are kept.</span></p>
+ <p class="m">Preview another time of year:</p><p>${jump.map(([n,d])=>`<button data-j="${d?iso(d):''}" class="btn" style="margin-right:6px">${n}</button>`).join('')}</p></div>`}
+// ---- editable shopping list
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.tips){S.tips=t.checked;save();draw()}
+ else if(t.dataset.price){const k=t.dataset.price;S.price={...S.price};if(t.value==='')delete S.price[k];else S.price[k]=Math.max(0,+t.value);save();draw()}
+ else if(t.dataset.days){S.days={...S.days,[t.dataset.days]:+t.value>0?Math.round(+t.value):0};save();draw()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.edit)S.edit=!S.edit;else if(d.hide)S.hide={...S.hide,[d.hide]:1};else if(d.restore)S.hide={};
+ else if(d.drop)S.extra=(S.extra||[]).filter(x=>x.id!==d.drop);else return;save();draw()});
+document.addEventListener('submit',e=>{if(e.target.id!=='extra')return;e.preventDefault();const v=Object.fromEntries(new FormData(e.target));if(!v.n.trim())return;
+ S.extra=[...(S.extra||[]),{id:'e'+Date.now(),g:S.g,n:v.n.trim().slice(0,50),cost:v.c===''?null:Math.max(0,+v.c)}];e.target.reset();save();draw()});
+// ---- plant page and photo diary
+let open=null,photos=[],store=null,sample=null,canSee=false,busy=null,msg='',armed=null,photoDate='',ready=false;
+const today0=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('garden-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+const run=(db,mode,fn)=>new Promise((ok,no)=>{const t=db.transaction('p',mode),r=fn(t.objectStore('p'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
+async function localStore(){const db=await idb();const load=async()=>{photos=(await run(db,'readonly',o=>o.getAll())).map(p=>({...p,url:p.url||URL.createObjectURL(p.blob)}));refresh()};await load();
+ return {where:'on this device only',async add(rec,blob){await run(db,'readwrite',o=>o.put({...rec,blob}));await load()},
+ async save(p){const{url,...rec}=p;await run(db,'readwrite',o=>o.put(rec));await load()},async remove(p){await run(db,'readwrite',o=>o.delete(p.id));await load()},blob:async p=>p.blob}}
+async function cloudStore(db,assets){const col=db.collection('photos');
+ col.onSnapshot(q=>{photos=q.docs.map(d=>{const v=d.data();return{...v,id:d.id,url:'/_blob/'+v.asset}});refresh()},()=>{msg='Couldn’t load saved photos. Reload to try again.';refresh()});
+ return {where:'with this page, so they follow you across devices',
+ async add(rec,blob){const up=await assets.upload(blob);const{id,...v}=rec;await db.doc('photos/'+id).set({...v,asset:up.id})},
+ async save(p){const{id,url,...v}=p;await db.doc('photos/'+id).set(v)},
+ async remove(p){await db.doc('photos/'+p.id).delete();await assets.delete(p.asset)},blob:async p=>(await fetch(p.url)).blob()}}
+async function boot(){
+ try{if(window.claude?.use){const[db,assets,sm]=await Promise.all(['db','assets','sample'].map(n=>window.claude.use(n)));
+  if(sm){sample=sm;try{canSee=!!(await sm.limits()).images}catch(e){}}
+  if(db&&assets)store=await cloudStore(db,assets)}
+  if(!store)store=await localStore()}catch(e){msg='Photos can’t be saved in this browser.'}
+ ready=true;refresh()}
+function refresh(){if(open||S.tab==='log')draw()}
+async function shrink(file){const img=await createImageBitmap(file),k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.82))}
+function stage(c,now){const w=when(c),n=Math.round((now-w.a)/864e5);
+ if(n<0)return{t:`Plant in ${-n} day${n===-1?'':'s'}`,need:[c.how==='seed'?'Have seeds on hand':'Line up your '+(c.how==='seedling'?'seedlings':c.how+'s'),'Loosen the soil and mix in compost before planting day']};
+ if(n<=14)return{t:`Day ${n}: getting started`,need:['Keep the top inch of soil damp. Check daily.','Watch for gaps, and pull weeds while tiny']};
+ if(n<c.d[0])return{t:`Day ${n}: growing`,need:['Water deeply when the top inch is dry, about 1 in. a week including rain','Weed, and check under leaves for pests',...((c.h||2)>=5?['Tie or guide it up its support']:[])]};
+ if(n<=c.d[1]+30)return{t:`Day ${n}: harvest time`,need:['Check for ripe produce every day or two','Keep watering while it produces']};
+ return{t:`Day ${n}: winding down`,need:['Pull it if it has stopped producing','Note how it did for next year']}}
+function detail(){
+ const c=C.find(x=>x.id===open),w=when(c),now=S.view?D(S.view):today0(),st=stage(c,now),mine=photos.filter(p=>p.crop===c.id).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)),real=S.planted?.[c.id]||'';
+ return `<button class="btn back" data-back="1">‹ Back</button><div class="row" style="border:0">${tag(c)}<div><h1 style="margin:0">${esc(c.n)}</h1><p class="m">${lvl(c)?lvl(c)+' · ':''}${S.sq[c.id]||0} sq ft · ${plants(c)||0} plants${potN(c)?` · ${potsOf(c).length} pot${potsOf(c).length>1?'s':''}`:''}</p></div></div>
+ <div class="card"><h2>${st.t}</h2>${S.view?`<p class="m">Previewing ${f(now)}</p>`:''}${tips()?`<ul style="padding-left:20px;margin:6px 0">${st.need.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>
+ <div class="card"><h2>Watering</h2><p><b>${amt(gal(c,0))} a week</b> for ${S.sq[c.id]||0} sq ft (${inches(c)} in., including rain)</p><p class="m">${often(c,now)}. Water the soil, not the leaves, in the morning.${c.id==='gar'?' Garlic needs none over winter.':''}</p></div>
+ <div class="card"><h2>Timeline</h2><p>${real?'Planted':'Suggested planting'} <b>${f(w.a)}</b><br>Harvest ${c.harv?'<b>'+c.harv+'</b>':`about <b>${f(w.h1)} – ${f(w.h2)}${c.ow?' next summer':''}</b>`}</p><label>Planting date (planned or actual)<input type="date" data-planted="${c.id}" value="${real}"></label><label>Days to harvest<input type="number" inputmode="numeric" min="1" max="1000" data-days="${c.id}" value="${S.days?.[c.id]||''}" placeholder="${c.d0[0]}"></label>${tips()?`<p class="m">${esc(c.look)}</p>`:''}</div>
+ ${START[c.id]||REPEAT[c.id]?`<div class="card"><h2>Sowing</h2>${opts(c)}</div>`:''}
+ <div class="card"><h2>Harvest log</h2>${logForm(c.id)}${logRows((S.log||[]).filter(x=>x.crop===c.id))}</div>
+ <div class="card"><h2>Photo diary</h2>${!ready?'<p class="m">Loading photos…</p>':!store?'':`<p class="m">Saved ${store.where}.</p>
+ <label>Photo date<input type="date" id="pdate" value="${photoDate||iso(today0())}"></label><label class="btn fill pick-file">${busy==='add'?'Saving…':'Add a photo'}<input type="file" accept="image/*" id="pfile" ${busy?'disabled':''}></label>`}
+ ${msg?`<p class="warn">${esc(msg)}</p>`:''}
+ ${mine.map(p=>{const n=Math.round((D(p.date)-w.a)/864e5);return `<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:10px"><b>${f(D(p.date))}</b> <span class="m">${n>=0?'day '+n:'before planting'}</span><img class="ph" src="${esc(p.url)}" alt="${esc(c.n)} on ${esc(p.date)}">
+ ${p.advice?`<div class="advice">${esc(p.advice)}</div>`:''}
+ ${sample&&canSee?`<button class="btn fill" data-check="${esc(p.id)}" ${busy?'disabled':''}>${busy===p.id?'Looking…':p.advice?'Check again':'How does it look?'}</button> `:''}<button class="btn" data-del="${esc(p.id)}">${armed===p.id?'Tap again to delete':'Delete'}</button></div>`}).join('')}
+ ${ready&&!mine.length?'<p class="m" style="margin-top:12px">No photos yet. One a week, from the same spot, shows the change best.</p>':''}
+ ${ready&&mine.length&&!(sample&&canSee)?'<p class="m">Photo checks work only when this page is opened in Claude.</p>':''}</div>`}
+async function addPhoto(file){const id=open;busy='add';msg='';refresh();
+ try{const blob=await shrink(file);await store.add({id:'p'+Date.now(),crop:id,date:photoDate||iso(today0())},blob)}catch(e){msg='That photo didn’t save. Try again, or try a smaller one.'}
+ busy=null;refresh()}
+async function check(p){const c=C.find(x=>x.id===p.crop),days=Math.round((D(p.date)-when(c).a)/864e5),prev=photos.filter(x=>x.crop===p.crop&&x.date<p.date&&x.advice).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ busy=p.id;msg='';refresh();
+ try{const blob=await store.blob(p);const r=await sample(`You help a first-time vegetable gardener in New England. The photo should show their ${c.n}. Photo date ${p.date}; ${days>=0?days+' days after':-days+' days before'} planting; typical harvest at ${c.d[0]}-${c.d[1]} days.${prev?` Your note on ${prev.date}: ${prev.advice}`:''}
+In under 90 words of plain text: what you see, whether it looks on track, and up to 3 things to do now. If the photo is unclear or doesn't show this plant, say so. Don't claim a pest or disease you can't see clearly.`,{images:[blob],cache:false});
+  await store.save({...p,advice:r.text})}catch(e){msg=e?.code==='rate_limited'?'Too many checks right now. Try again later.':'Couldn’t check that photo. Try again.'}
+ busy=null;refresh()}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),b=e.target.closest('button');
+ if(o){open=o.dataset.open;msg='';armed=null;photoDate='';draw();scrollTo(0,0)}
+ else if(b?.dataset.back){open=null;draw()}
+ else if(b?.dataset.check){const p=photos.find(x=>x.id===b.dataset.check);if(p&&!busy)check(p)}
+ else if(b?.dataset.del){const id=b.dataset.del;if(armed!==id){armed=id;draw()}else{armed=null;const p=photos.find(x=>x.id===id);store.remove(p).catch(()=>{msg='Couldn’t delete. Try again.';refresh()})}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='pdate')photoDate=t.value;else if(t.id==='pfile'&&t.files[0])addPhoto(t.files[0]);else if(t.dataset.planted){S.planted={...S.planted,[t.dataset.planted]:t.value};save();draw()}});
+// ---- journal: harvest log, photos, seasons
+const UNITS=['lb','oz','count','bunches','cups'];
+const logForm=crop=>`<form id="hlog">${crop?`<input type="hidden" name="crop" value="${crop}">`:`<label>Crop<select name="crop">${all().map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select></label>`}<label>Date<input name="date" type="date" value="${iso(today0())}" required></label><label>Amount<span><input name="qty" type="number" inputmode="decimal" step="0.1" min="0.1" required style="width:80px"> <select name="unit">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select></span></label><label>Note<input name="note" maxlength="80" placeholder="optional"></label><button class="btn fill">Log harvest</button></form>`;
+const logRows=L=>[...L].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="row"><div class="grow"><b>${name(x.crop)}</b> · ${x.qty} ${esc(x.unit)}<div class="m">${f(D(x.date))} ${x.date.slice(0,4)}${x.note?' · '+esc(x.note):''}</div></div><button class="btn" data-x="unlog" data-v="${x.id}">${arm===x.id?'Tap again':'✕'}</button></div>`).join('');
+function journal(){const L=S.log||[],tot={};L.forEach(x=>{const k=x.date.slice(0,4)+'|'+x.crop+'|'+x.unit;tot[k]=(tot[k]||0)+x.qty});
+ const years=[...new Set(Object.keys(tot).map(k=>k.slice(0,4)))].sort().reverse();
+ const sums=years.map(y=>`<h3>${y}</h3>`+Object.entries(tot).filter(([k])=>k.startsWith(y)).map(([k,v])=>{const[,c,u]=k.split('|');return `<p>${name(c)}: <b>${Math.round(v*10)/10} ${u}</b></p>`}).join('')).join('');
+ const shots=[...photos].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>`<div data-open="${p.crop}"><img src="${esc(p.url)}" alt="${name(p.crop)} on ${esc(p.date)}"><span class="m">${name(p.crop)} · ${f(D(p.date))}</span></div>`).join('');
+ const H=[...(S.history||[])].sort((a,b)=>b.year-a.year);
+ return `<h1>Journal</h1><div class="card"><h2>Log a harvest</h2>${all().length?logForm():'<p class="m">Choose crops in My plan first.</p>'}</div>
+ <div class="card"><h2>Totals</h2>${sums||'<p class="m">Nothing picked yet.</p>'}${L.length?`<details><summary>All entries</summary>${logRows(L)}</details>`:''}</div>
+ <div class="card"><h2>Photos</h2>${shots?`<div class="thumbs">${shots}</div>`:'<p class="m">Tap any plant in My plan to add its first photo.</p>'}</div>
+ <div class="card"><h2>Seasons</h2>${H.map((h,i)=>`<div class="row"><div class="grow"><b>${h.year}</b><div class="m">${[...new Set(Object.values(h.gardens).flatMap(m=>Object.values(m)))].map(name).filter(Boolean).join(', ')}</div></div>${i?'':`<button class="btn" data-x="undo">${arm==='undo'?'Tap again':'Undo'}</button>`}</div>`).join('')}
+ <p class="m">At the end of the year, save the ${season()} layout. Dates move to ${season()+1}, and your layout warns you if a crop family goes back in the same square.</p><button class="btn" data-x="finish">${arm==='finish'?'Tap again to finish '+season():'Finish the '+season()+' season'}</button></div>`}
+const KEEP=['str','blu','ras','grp','app','pch','chv','mnt','thy','ore','sag'];
+const shiftYear=s=>(+s.slice(0,4)+1)+s.slice(4);
+function finishSeason(){const y=season(),gardens={};['veg','herb','fruit'].forEach(g=>gardens[g]=cells(g));
+ const prev={frost:S.frost,fall:S.fall,planted:{...S.planted},done:{...S.done}},keep={};
+ all().forEach(c=>{if(KEEP.includes(c.id))keep[c.id]=iso(when(c).a)});
+ S.history=[...(S.history||[]).filter(h=>h.year!==y),{year:y,gardens,prev}];S.planted=keep;S.done={};S.frost=shiftYear(S.frost);S.fall=shiftYear(S.fall);S.view=null}
+function undoSeason(){const h=[...(S.history||[])].sort((a,b)=>b.year-a.year)[0];if(!h)return;Object.assign(S,h.prev);S.history=S.history.filter(x=>x!==h)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.x)return;const{x,v,cell}=b.dataset,was=arm;arm='';
+ if(x==='map')return;
+ else if(x==='brush')brush=v;
+ else if(x==='mode'){if(!!mapOf(S.g)===!!v)return;const d=S.map?.[S.g]||{w:0,l:0,t:{}};S.map={...S.map,[S.g]:{...d,on:!!v}};const sq={...S.sq},was_=v?'s':'d',now_=v?'d':'s',kept=S.stash?.[S.g+now_];
+  S.stash={...S.stash,[S.g+was_]:{sq:Object.fromEntries(picked().map(c=>[c.id,S.sq[c.id]||0])),pos:S.pos?.[S.g]||{}}};
+  picked().forEach(c=>sq[c.id]=kept?.sq[c.id]||0);S.sq=sq;S.pos={...S.pos,[S.g]:kept?.pos||{}};brush=null}
+ else if(x==='cell'){if(!brush)return;const m=cells(S.g),old=m[cell],nw=brush==='erase'?null:brush;if(old===nw||(!old&&!nw))return;
+  const sq={...S.sq};if(old)sq[old]--;if(nw){sq[nw]=(sq[nw]||0)+1;m[cell]=nw}else delete m[cell];S.sq=sq;S.pos={...S.pos,[S.g]:m}}
+ else if(x==='fill'){if(was!=='fill'&&used())arm='fill';else fill()}
+ else if(x==='clear'){if(was!=='clear')arm='clear';else{const sq={...S.sq};picked().forEach(c=>sq[c.id]=0);S.sq=sq;S.pos={...S.pos,[S.g]:{}}}}
+ else if(x==='ground')S.ground=!!v;
+ else if(x==='reset'){if(was!=='reset')arm='reset';else{S={...def};for(let i=C.length-1;i>=0;i--)if(C[i].id[0]==='x')C.splice(i,1);applyDays();brush=null;month=null;q=''}}
+ else if(x==='addpot'){const crop=document.getElementById('potcrop').value,size=+document.getElementById('potsize').value;S.pots=[...(S.pots||[]),{id:'p'+Date.now(),crop,size}];S.want={...S.want,[crop]:true};potPick=crop}
+ else if(x==='unpot')S.pots=S.pots.filter(p=>p.id!==v);
+ else if(x==='planted')S.planted={...S.planted,[v]:iso(nowD())};
+ else if(x==='mon'){const d=D(month+'-15');d.setMonth(d.getMonth()+ +v);month=iso(d).slice(0,7)}
+ else if(x==='unseed')S.seeds=S.seeds.filter(s=>s.crop!==v);
+ else if(x==='unlog'){if(was!==v)arm=v;else S.log=S.log.filter(l=>l.id!==v)}
+ else if(x==='finish'){if(was!=='finish')arm='finish';else finishSeason()}
+ else if(x==='undo'){if(was!=='undo')arm='undo';else undoSeason()}
+ save();draw()});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.start){S.start={...S.start,[t.dataset.start]:t.checked};save();draw()}
+ else if(t.dataset.rep){S.repeat={...S.repeat,[t.dataset.rep]:t.checked};save();draw()}});
+document.addEventListener('submit',e=>{const id=e.target.id;if(id!=='hlog'&&id!=='seedf')return;e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
+ if(id==='hlog'){if(!(+v.qty>0))return;S.log=[...(S.log||[]),{id:'h'+Date.now(),crop:v.crop,date:v.date,qty:+v.qty,unit:v.unit,note:v.note.trim()}]}
+ else S.seeds=[...(S.seeds||[]).filter(s=>s.crop!==v.crop),{crop:v.crop,year:+v.year}];
+ save();draw()});
+const T={plan:['My plan',plan],today:['This week',today],cal:['Calendar',calendar],log:['Journal',journal]};
+function draw(){applyDays();const app=document.getElementById('app'),shown=new Set([...app.querySelectorAll('details[open]>summary')].map(x=>x.textContent));app.innerHTML=open?detail():scene()+T[S.tab][1]();app.querySelectorAll('details>summary').forEach(x=>{if(shown.has(x.textContent))x.parentNode.open=true});const st=app.querySelector('.steps'),on=st?.querySelector('[aria-current]');if(on)st.scrollLeft=on.offsetLeft-st.clientWidth/2+on.offsetWidth/2;document.getElementById('nav').innerHTML=Object.entries(T).map(([k,v])=>`<button data-t="${k}" class="${k===S.tab?'on':''}">${v[0]}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.dataset.g){brush=null;S.gardens={...S.gardens,[S.g]:S.beds};S.g=b.dataset.g;S.beds=S.gardens[S.g]||{...BEDS[S.g]};q='';save();draw();return}
+ if(b.dataset.view!==undefined){S.pics=!!b.dataset.view;save();draw();return}
+ if(b.dataset.x||b.dataset.edit||b.dataset.hide||b.dataset.restore||b.dataset.drop||b.dataset.rainget||b.closest('form')||b.dataset.open||b.dataset.back||b.dataset.check||b.dataset.del)return;
+ if(d.t)open=null;
+ if(d.step){S.step=+d.step;S.tab='plan';open=null;scrollTo(0,0)}
+ else if(d.add){const c=C.find(x=>x.id===d.add),on=!chosen(c);S.want={...S.want,[c.id]:on};if(!on){S.sq={...S.sq,[c.id]:0};S.pots=(S.pots||[]).filter(x=>x.crop!==c.id)}}
+ else if(d.t){S.tab=d.t;month=null;scrollTo(0,0)}else if(d.c){const v=+d.v,n=(S.sq[d.c]||0)+v;if(n<0||(v>0&&used()+v>cap()))return;S.sq={...S.sq,[d.c]:n};S.want={...S.want,[d.c]:true}}else if(d.j!==undefined){S.view=d.j||null;month=null;scrollTo(0,0)}save();draw()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.d){S.done={...S.done,[t.dataset.d]:t.checked};save();if(S.tab==='plan')draw()}else if(t.dataset.k&&t.value){S[t.dataset.k]=t.value;month=null;save();draw()}});
+function alertMsg(b){b.textContent='No room';}
+document.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.value.trim().toLowerCase();document.querySelectorAll('.pick').forEach(r=>r.hidden=!r.dataset.n.includes(q))});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.b;if(!k)return;const v=Math.round(+t.value);S.beds={...S.beds,[k]:Math.min(+t.max,Math.max(+t.min,v||+t.min))};save();draw()});
+document.addEventListener('submit',e=>{if(e.target.id!=='own')return;e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),name=v.n.trim();if(!name)return;
+ const c={id:'x'+Date.now(),g:S.g,n:name,per:1/+v.a,p:Math.round(+v.wk*7),d:[+v.d,+v.d+15],how:v.how,look:'Check the seed packet for care tips.'};
+ C.push(c);S.custom=[...(S.custom||[]),c];S.want={...S.want,[c.id]:true};save();draw()});
+S.tab=C.some(chosen)?'today':'plan';sprites();applyDays();draw();boot();
+</script></body></html>
